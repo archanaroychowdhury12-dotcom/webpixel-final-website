@@ -378,7 +378,7 @@ export function App() {
         return () => window.removeEventListener("mousemove", onMouse);
       });
 
-      gsap.fromTo(".brand-bg", { yPercent: -14 }, { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".brand-section", start: "top bottom", end: "bottom top", scrub: true } });
+      gsap.fromTo(".brand-bg", { yPercent: -3, scale: 1.04 }, { yPercent: 3, scale: 1.0, ease: "none", scrollTrigger: { trigger: ".brand-section", start: "top bottom", end: "bottom top", scrub: true } });
       gsap.to(".greeting-shadows", { xPercent: -38, ease: "none", scrollTrigger: { trigger: ".greeting", start: "top bottom", end: "bottom top", scrub: 1.5 } });
       gsap.utils.toArray<HTMLElement>(".showcase-item").forEach((item) => {
         gsap.fromTo(item.querySelector(".showcase-bg"), { yPercent: -10 }, { yPercent: 10, ease: "none", scrollTrigger: { trigger: item, start: "top bottom", end: "bottom top", scrub: true } });
