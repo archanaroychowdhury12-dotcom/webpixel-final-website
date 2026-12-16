@@ -26,8 +26,8 @@ const POOL_KIND: Record<ThreeType, PoolKind> = {
 };
 
 const POOL_SIZE: Record<PoolKind, [number, number]> = {
-  square: [680, 680],
-  wide: [1024, 576],
+  square: [768, 768],
+  wide: [1152, 648],
 };
 
 function seeded(i: number) {
@@ -35,25 +35,60 @@ function seeded(i: number) {
   return x - Math.floor(x);
 }
 
-const matte = (color: string, roughness = 0.68) =>
-  new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.06, envMapIntensity: 0.9 });
+/* Shared procedural stone / felt speckle texture so matte & lime spheres match tactile studio look */
+let cachedSpeckleTex: THREE.CanvasTexture | null = null;
+function getSpeckleTex() {
+  if (cachedSpeckleTex) return cachedSpeckleTex;
+  const cv = document.createElement("canvas");
+  cv.width = 256;
+  cv.height = 256;
+  const c = cv.getContext("2d")!;
+  c.fillStyle = "#ffffff";
+  c.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 420; i++) {
+    const x = seeded(i * 3.1) * 256;
+    const y = seeded(i * 7.3 + 9) * 256;
+    const r = 0.6 + seeded(i * 11.7) * 1.9;
+    c.fillStyle = seeded(i + 500) > 0.35 ? "rgba(35,40,30,0.16)" : "rgba(255,255,255,0.28)";
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  cachedSpeckleTex = t;
+  return t;
+}
 
-const glossy = (color: string, roughness = 0.14) =>
-  new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.15, envMapIntensity: 1.45 });
-
-const chrome = () =>
-  new THREE.MeshStandardMaterial({ color: "#e2e7ec", roughness: 0.12, metalness: 0.96, envMapIntensity: 1.8 });
-
-const glass = (color = "#ffffff", opacity = 0.28) =>
+const matte = (color: string, roughness = 0.68, speckled = false) =>
   new THREE.MeshStandardMaterial({
     color,
-    roughness: 0.08,
-    metalness: 0.15,
+    roughness,
+    metalness: 0.04,
+    envMapIntensity: 0.95,
+    map: speckled ? getSpeckleTex() : null,
+  });
+
+const glossy = (color: string, roughness = 0.14) =>
+  new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.18, envMapIntensity: 1.55 });
+
+const chrome = () =>
+  new THREE.MeshStandardMaterial({ color: "#eef2f6", roughness: 0.08, metalness: 0.96, envMapIntensity: 2.0 });
+
+const glass = (color = "#ffffff", opacity = 0.28) =>
+  new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.06,
+    metalness: 0.05,
+    transmission: 0.18,
+    clearcoat: 1,
+    clearcoatRoughness: 0.05,
     transparent: true,
     opacity,
     side: THREE.DoubleSide,
     depthWrite: false,
-    envMapIntensity: 2.0,
+    envMapIntensity: 2.3,
   });
 
 function lights(scene: THREE.Scene, dark = false) {
@@ -100,133 +135,211 @@ function lines(c: CanvasRenderingContext2D, x: number, y: number, widths: number
 function buildLiquid(scene: THREE.Scene) {
   scene.background = new THREE.Color("#dff95d");
   lights(scene);
+  const rimGlow = new THREE.PointLight("#c7f020", 12, 18);
+  rimGlow.position.set(0, -1.8, -3.2);
+  scene.add(rimGlow);
+
   const group = new THREE.Group();
-  group.position.x = 0.55;
-  group.scale.setScalar(1.22);
+  group.position.set(0, 0, 0);
+  group.scale.setScalar(1.18);
   scene.add(group);
-  const geo = new THREE.SphereGeometry(1.5, 44, 30);
+
+  const geo = new THREE.SphereGeometry(1.48, 64, 48);
   const original = (geo.attributes.position.array as Float32Array).slice();
-  const mat = glossy("#243306", 0.12);
-  const main = new THREE.Mesh(geo, mat);
+  const ferroMat = new THREE.MeshPhysicalMaterial({
+    color: "#121803",
+    emissive: "#0d1402",
+    roughness: 0.06,
+    metalness: 0.24,
+    clearcoat: 1,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 2.1,
+  });
+  const main = new THREE.Mesh(geo, ferroMat);
   group.add(main);
+
+  /* Smooth orbiting olive-black ferrofluid droplets + bright translucent water micro-bubbles */
+  const dropMat = glossy("#2c3e05", 0.08);
   const satelliteBase: [number, number, number, number][] = [
-    [0.58, 1.05, 1.05, 0.25],
-    [0.42, -1.05, -1.05, 0.35],
-    [0.3, 1.35, -0.75, 0.1],
-    [0.24, -0.75, 1.25, 0.2],
+    [0.34, 1.48, 0.12, 0.28],
+    [0.32, -1.52, -0.05, 0.22],
+    [0.26, 0.12, -1.48, 0.28],
+    [0.2, -0.68, 1.32, 0.32],
+    [0.18, 0.92, -1.08, 0.35],
+    [0.1, -1.25, 1.48, 0.55],
   ];
-  const satellites = satelliteBase.map(([r, x, y, z]) => {
-    const s = sphere(r, mat, x, y, z);
+  const satellites = satelliteBase.map(([r, x, y, z], i) => {
+    const s = sphere(r, i === 5 ? glossy("#0a0c02", 0.05) : dropMat, x, y, z);
     group.add(s);
-    return { mesh: s, baseX: x, baseY: y };
+    return { mesh: s, baseX: x, baseY: y, baseZ: z };
   });
-  const bubbleMat = glass("#f8ffd1", 0.38);
-  const bubbles = Array.from({ length: 24 }, (_, i) => {
-    const y = (seeded(i + 20) - 0.5) * 5.2;
-    const b = sphere(0.04 + seeded(i + 8) * 0.11, bubbleMat, (seeded(i) - 0.5) * 8.6, y, -1 + seeded(i + 40) * 2);
-    scene.add(b);
-    return { mesh: b, baseY: y };
+
+  const bubbleMat = glass("#ffffff", 0.52);
+  const bubbles = Array.from({ length: 18 }, (_, i) => {
+    const a = seeded(i + 12) * Math.PI * 2;
+    const rad = 1.05 + seeded(i + 25) * 1.15;
+    const bx = Math.cos(a) * rad * 1.25;
+    const by = Math.sin(a) * rad * 0.95;
+    const bz = 0.65 + seeded(i + 40) * 1.15;
+    const b = sphere(0.032 + seeded(i + 8) * 0.068, bubbleMat, bx, by, bz);
+    group.add(b);
+    return { mesh: b, baseX: bx, baseY: by, phase: seeded(i + 60) * 6.28 };
   });
+
   return (t: number, mx: number, my: number) => {
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const x = original[i * 3], y = original[i * 3 + 1], z = original[i * 3 + 2];
-      const d =
-        1 +
-        0.06 * Math.sin(x * 2.1 + t * 1.45) * Math.sin(y * 2.5 - t * 1.1) +
-        0.045 * Math.sin(z * 3.2 + t * 1.9) +
-        0.03 * Math.sin((x + y) * 3.8 - t * 2.1);
-      pos.setXYZ(i, x * d, y * d * 1.05, z * d);
+      const lobeA = Math.pow(0.5 + 0.5 * Math.sin(x * 2.2 + t * 1.25) * Math.cos(y * 1.9 - t * 0.95), 2.0);
+      const lobeB = Math.pow(0.5 + 0.5 * Math.sin(z * 2.4 - t * 1.1 + y * 1.7), 2.2);
+      const wave = 0.045 * Math.sin(x * 3.1 - y * 2.2 + t * 1.6);
+      const d = 0.94 + lobeA * 0.24 + lobeB * 0.16 + wave;
+      pos.setXYZ(i, x * d, y * d * 1.04, z * d);
     }
     pos.needsUpdate = true;
     geo.computeVertexNormals();
-    group.position.y = Math.sin(t * 0.9) * 0.18;
-    group.rotation.z = Math.sin(t * 0.5) * 0.12;
-    group.rotation.y = Math.sin(t * 0.42) * 0.28 + mx * 0.22;
-    group.rotation.x = my * 0.14;
+    group.position.y = Math.sin(t * 0.85) * 0.12;
+    group.rotation.z = Math.sin(t * 0.45) * 0.12 + mx * 0.08;
+    group.rotation.y = Math.sin(t * 0.36) * 0.32 + mx * 0.38;
+    group.rotation.x = Math.cos(t * 0.3) * 0.12 + my * 0.28;
     satellites.forEach((s, i) => {
-      s.mesh.position.y = s.baseY + Math.sin(t * 1.35 + i * 1.9) * 0.14;
-      s.mesh.position.x = s.baseX + Math.cos(t * 1.05 + i * 1.7) * 0.1;
+      const pull = 1 + Math.sin(t * 1.2 + i * 1.45) * 0.08;
+      s.mesh.position.set(
+        s.baseX * pull + Math.cos(t * 0.9 + i) * 0.07,
+        s.baseY * pull + Math.sin(t * 1.15 + i * 1.8) * 0.1,
+        s.baseZ,
+      );
     });
     bubbles.forEach((b, i) => {
-      b.mesh.position.y = b.baseY + Math.sin(t * 1.1 + i) * 0.16;
+      b.mesh.position.y = b.baseY + Math.sin(t * 1.05 + b.phase) * 0.12;
+      b.mesh.position.x = b.baseX + Math.cos(t * 0.85 + i) * 0.09;
     });
   };
 }
 
 function buildTorus(scene: THREE.Scene) {
+  scene.background = new THREE.Color("#161616");
   lights(scene, true);
+  const topHighlight = new THREE.DirectionalLight("#ffffff", 3.6);
+  topHighlight.position.set(6, 6, 8);
+  scene.add(topHighlight);
+
   const group = new THREE.Group();
   scene.add(group);
-  const lime = matte("#c3e826", 0.46);
-  const white = matte("#ededeb", 0.52);
-  const ballGeo = new THREE.SphereGeometry(1, 24, 18);
-  for (let i = 0; i < 180; i++) {
-    const a = seeded(i + 3) * Math.PI * 2;
-    const tubeA = seeded(i + 31) * Math.PI * 2;
-    const tubeR = Math.sqrt(seeded(i + 57)) * 0.48;
-    const R = 2.05 + Math.cos(tubeA) * tubeR;
-    const m = new THREE.Mesh(ballGeo, seeded(i + 80) > 0.48 ? lime : white);
-    const s = 0.075 + Math.pow(seeded(i + 101), 1.6) * 0.26;
-    m.scale.setScalar(s);
-    m.position.set(Math.cos(a) * R, Math.sin(a) * R, Math.sin(tubeA) * tubeR);
-    group.add(m);
+  const lime = matte("#c3e826", 0.48, true);
+  const white = matte("#f0f0ee", 0.5, true);
+  const darkMarble = matte("#272729", 0.42);
+  const clearBead = glass("#ffffff", 0.55);
+  const ballGeo = new THREE.SphereGeometry(1, 28, 22);
+
+  interface RingMarble {
+    mesh: THREE.Mesh;
+    a: number;
+    tubeA: number;
+    tubeR: number;
+    speed: number;
+    wobble: number;
   }
-  const glassTorus = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.68, 36, 120), glass("#ffffff", 0.14));
-  group.add(glassTorus);
-  const inner = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.63, 24, 96), glass("#d8eeff", 0.1));
-  group.add(inner);
+  const marbles: RingMarble[] = [];
+  for (let i = 0; i < 150; i++) {
+    const a = (i / 150) * Math.PI * 2 + seeded(i + 3) * 0.08;
+    const tubeA = seeded(i + 31) * Math.PI * 2;
+    const tubeR = Math.sqrt(seeded(i + 57)) * 0.43;
+    const pick = seeded(i + 80);
+    const mat = i % 11 === 0 ? clearBead : pick > 0.45 ? lime : pick > 0.07 ? white : darkMarble;
+    const m = new THREE.Mesh(ballGeo, mat);
+    const s = i % 11 === 0 ? 0.07 + seeded(i) * 0.07 : 0.14 + Math.pow(seeded(i + 101), 1.35) * 0.22;
+    m.scale.setScalar(s);
+    group.add(m);
+    marbles.push({
+      mesh: m,
+      a,
+      tubeA,
+      tubeR,
+      speed: 0.16 + seeded(i + 210) * 0.12,
+      wobble: seeded(i + 310) * Math.PI * 2,
+    });
+  }
+
+  /* Crisp crystal glass torus outer & inner rim so highlight arcs shine like Image 1 */
+  const outerGlass = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.72, 44, 128), glass("#ffffff", 0.19));
+  group.add(outerGlass);
+  const innerRim = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.67, 28, 108), glass("#d8f0ff", 0.11));
+  group.add(innerRim);
+
   return (t: number, mx: number, my: number) => {
-    group.rotation.z = t * 0.22;
-    group.rotation.x = Math.sin(t * 0.48) * 0.24 + my * 0.28;
-    group.rotation.y = Math.cos(t * 0.38) * 0.28 + mx * 0.34;
-    const breathe = 1 + Math.sin(t * 0.9) * 0.025;
+    marbles.forEach((b) => {
+      const ang = b.a + t * b.speed;
+      const ta = b.tubeA + t * 0.42 + b.wobble * 0.1;
+      const R = 2.05 + Math.cos(ta) * b.tubeR;
+      b.mesh.position.set(Math.cos(ang) * R, Math.sin(ang) * R, Math.sin(ta) * b.tubeR);
+    });
+    group.rotation.z = t * 0.14;
+    group.rotation.x = Math.sin(t * 0.45) * 0.22 + my * 0.34;
+    group.rotation.y = Math.cos(t * 0.36) * 0.24 + mx * 0.38;
+    const breathe = 1 + Math.sin(t * 0.85) * 0.022;
     group.scale.setScalar(breathe);
   };
 }
 
 function buildCluster(scene: THREE.Scene, limeTone: boolean) {
+  scene.background = new THREE.Color(limeTone ? "#e0fd60" : "#f1f1f1");
   lights(scene);
   const group = new THREE.Group();
-  group.scale.setScalar(1.16);
+  group.scale.setScalar(1.22);
   scene.add(group);
   const mats = limeTone
-    ? [matte("#ededeb", 0.55), matte("#c1e622", 0.5)]
-    : [matte("#eeeeee", 0.55), glossy("#1b1b1e", 0.28)];
-  const geo = new THREE.SphereGeometry(1, 26, 20);
+    ? [matte("#f5f5f3", 0.62, true), matte("#cff03c", 0.68, true)]
+    : [matte("#f2f2f0", 0.65, true), matte("#222225", 0.52, true)];
+  const dropMat = glass("#ffffff", 0.56);
+  const geo = new THREE.SphereGeometry(1, 28, 22);
   const placed: THREE.Vector3[] = [];
-  for (let i = 0; i < 130; i++) {
+  interface ClusterBall { mesh: THREE.Mesh; base: THREE.Vector3; amp: number; ph: number; }
+  const balls: ClusterBall[] = [];
+
+  for (let i = 0; i < 84; i++) {
     const p = new THREE.Vector3();
-    for (let tries = 0; tries < 10; tries++) {
+    for (let tries = 0; tries < 14; tries++) {
       const a = seeded(i * 3 + tries) * Math.PI * 2;
       const b = Math.acos(2 * seeded(i * 5 + tries + 40) - 1);
-      const r = Math.cbrt(seeded(i * 7 + tries + 80)) * 2.25;
-      p.set(Math.sin(b) * Math.cos(a) * r * 1.12, Math.cos(b) * r * 0.9, Math.sin(b) * Math.sin(a) * r * 0.72);
-      if (placed.every((q) => q.distanceTo(p) > 0.34)) break;
+      const r = Math.cbrt(seeded(i * 7 + tries + 80)) * 2.05;
+      p.set(Math.sin(b) * Math.cos(a) * r * 1.06, Math.cos(b) * r * 0.96, Math.sin(b) * Math.sin(a) * r * 0.78);
+      if (placed.every((q) => q.distanceTo(p) > 0.4)) break;
     }
-    placed.push(p);
-    const m = new THREE.Mesh(geo, mats[seeded(i + 130) > (limeTone ? 0.3 : 0.44) ? 1 : 0]);
+    placed.push(p.clone());
+    const isDrop = !limeTone && i % 16 === 5;
+    const m = new THREE.Mesh(geo, isDrop ? dropMat : mats[seeded(i + 130) > (limeTone ? 0.36 : 0.45) ? 1 : 0]);
     m.position.copy(p);
-    m.scale.setScalar(0.17 + Math.pow(seeded(i + 170), 1.5) * 0.52);
+    const scale = isDrop ? 0.14 + seeded(i) * 0.12 : 0.22 + Math.pow(seeded(i + 170), 1.35) * 0.52;
+    m.scale.setScalar(scale);
     group.add(m);
+    balls.push({ mesh: m, base: p.clone(), amp: 0.04 + seeded(i + 250) * 0.05, ph: seeded(i + 300) * 6.28 });
   }
   return (t: number, mx: number, my: number) => {
-    group.rotation.y = t * 0.16 + Math.sin(t * 0.32) * 0.35 + mx * 0.34;
-    group.rotation.x = Math.cos(t * 0.28) * 0.18 + my * 0.22;
-    group.rotation.z = Math.sin(t * 0.22) * 0.08;
-    group.position.y = Math.sin(t * 0.85) * 0.16;
+    balls.forEach((b) => {
+      const s = 1 + Math.sin(t * 1.15 + b.ph) * b.amp;
+      b.mesh.position.set(b.base.x * s, b.base.y * s, b.base.z * s);
+    });
+    group.rotation.y = t * 0.18 + Math.sin(t * 0.35) * 0.25 + mx * 0.42;
+    group.rotation.x = Math.cos(t * 0.3) * 0.16 + my * 0.28;
+    group.rotation.z = Math.sin(t * 0.24) * 0.1;
+    group.position.y = Math.sin(t * 0.85) * 0.14;
   };
 }
 
 function buildBrand(scene: THREE.Scene) {
+  scene.background = new THREE.Color("#f6ecd7");
   lights(scene);
+  const warmFill = new THREE.HemisphereLight("#fffaf0", "#d9c298", 1.15);
+  scene.add(warmFill);
+
   const plate = new THREE.Group();
   const body = new THREE.Mesh(new RoundedBoxGeometry(4.4, 2.7, 0.42, 6, 0.42), chrome());
   plate.add(body);
   [-1.05, 1.05].forEach((x) => {
     const hole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.52, 0.52, 0.5, 36),
-      matte("#e6d8bd", 0.78),
+      matte("#ebd9ba", 0.75),
     );
     hole.rotation.x = Math.PI / 2;
     hole.position.set(x, 0, 0.04);
@@ -235,44 +348,65 @@ function buildBrand(scene: THREE.Scene) {
     rim.position.set(x, 0, 0.24);
     plate.add(rim);
   });
-  plate.position.set(2.7, 1.75, 0);
-  plate.scale.setScalar(0.62);
-  plate.rotation.set(-0.18, -0.28, 0.3);
+  plate.position.set(2.3, 2.05, 0.2);
+  plate.scale.setScalar(0.68);
+  plate.rotation.set(-0.18, -0.28, 0.28);
   scene.add(plate);
 
-  const lime = matte("#b9df1e", 0.58);
-  const white = matte("#edf2f5", 0.45);
-  const blob = (mat: THREE.Material, x: number, scale: number, seed: number) => {
+  const limeMat = matte("#c9ef28", 0.62, true);
+  const limeGloss = glossy("#d6fb35", 0.18);
+  const whiteCeramic = new THREE.MeshPhysicalMaterial({
+    color: "#ffffff",
+    roughness: 0.14,
+    metalness: 0.04,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.1,
+    envMapIntensity: 1.5,
+  });
+
+  const makeCreature = (mat: THREE.Material, x: number, y: number, z: number, scale: number, seed: number) => {
     const g = new THREE.Group();
-    const main = sphere(1.65, mat, 0, 0, 0);
-    main.scale.set(1.25, 1, 0.82);
+    const main = sphere(1.75, mat, 0, 0, 0);
+    main.scale.set(1.22, 1.04, 0.85);
     g.add(main);
+    const nubs: { mesh: THREE.Mesh; bx: number; by: number; bz: number }[] = [];
     [
-      [-1.15, 0.95, 0.25, 0.68],
-      [0.75, 1.12, 0.1, 0.58],
-      [0.1, 1.35, -0.15, 0.42],
-      [1.35, 0.55, 0.3, 0.55],
+      [-1.05, 1.15, 0.18, 0.68],
+      [0.85, 1.28, 0.12, 0.56],
+      [-0.08, 1.48, -0.1, 0.44],
+      [1.32, 0.62, 0.26, 0.52],
     ].forEach(([a, b, c, r], i) => {
-      const s = sphere(r * (0.9 + seeded(seed + i) * 0.25), mat, a, b, c);
+      const s = sphere(r * (0.92 + seeded(seed + i) * 0.24), mat, a, b, c);
       g.add(s);
+      nubs.push({ mesh: s, bx: a, by: b, bz: c });
     });
-    g.position.set(x, -4.45, 0);
+    g.position.set(x, y, z);
     g.scale.setScalar(scale);
     scene.add(g);
-    return g;
+    return { g, baseX: x, baseY: y, baseScale: scale, nubs };
   };
-  const blobs = [blob(lime, -1.45, 0.6, 3), blob(lime, 1.6, 0.65, 20), blob(white, 0.1, 0.7, 40)];
-  blobs[2].position.z = 1.1;
+
+  /* Position blobs in lower third of frame so they are boldly visible behind Brand & Growth (Image 2) */
+  const blobs = [
+    makeCreature(limeMat, -2.15, -2.05, -0.6, 1.05, 3),
+    makeCreature(limeGloss, 2.25, -2.15, -0.4, 1.08, 20),
+    makeCreature(whiteCeramic, 0.05, -2.2, 0.85, 1.18, 40),
+  ];
+
   return (t: number, mx: number, my: number) => {
-    plate.position.y = 1.75 + Math.sin(t * 0.9) * 0.34;
-    plate.position.x = 2.7 + Math.sin(t * 0.45) * 1.15 + mx * 0.25;
-    plate.rotation.z = 0.3 + Math.sin(t * 0.65) * 0.12;
-    plate.rotation.y = -0.28 + mx * 0.28 + Math.sin(t * 0.5) * 0.14;
-    plate.rotation.x = -0.18 + my * 0.16;
+    plate.position.y = 2.05 + Math.sin(t * 0.85) * 0.35 - my * 0.18;
+    plate.position.x = 2.3 + Math.sin(t * 0.42) * 0.95 + mx * 0.38;
+    plate.rotation.z = 0.28 + Math.sin(t * 0.6) * 0.12;
+    plate.rotation.y = -0.28 + mx * 0.34 + Math.sin(t * 0.48) * 0.16;
+    plate.rotation.x = -0.18 + my * 0.22;
     blobs.forEach((b, i) => {
-      const base = i === 2 ? 0.7 : i ? 0.65 : 0.6;
-      b.scale.y = base * (1 + Math.sin(t * 1.15 + i * 2) * 0.045);
-      b.rotation.y = Math.sin(t * 0.4 + i) * 0.08 + mx * 0.06;
+      b.g.position.y = b.baseY + Math.sin(t * 0.9 + i * 1.9) * 0.18 - my * 0.12;
+      b.g.position.x = b.baseX + Math.sin(t * 0.45 + i) * 0.14 + mx * (i === 2 ? 0.26 : 0.16);
+      b.g.scale.y = b.baseScale * (1 + Math.sin(t * 1.15 + i * 2.1) * 0.055);
+      b.g.rotation.y = Math.sin(t * 0.42 + i) * 0.14 + mx * 0.12;
+      b.nubs.forEach((n, j) => {
+        n.mesh.position.y = n.by + Math.sin(t * 1.3 + i + j * 1.4) * 0.08;
+      });
     });
   };
 }
@@ -377,78 +511,123 @@ function buildHeart(scene: THREE.Scene) {
 }
 
 function buildCrystal(scene: THREE.Scene) {
+  scene.background = new THREE.Color("#f1f1f1");
   lights(scene);
-  const geo = new THREE.IcosahedronGeometry(2.25, 0);
+  const brightKey = new THREE.DirectionalLight("#ffffff", 3.1);
+  brightKey.position.set(4, 5, 7);
+  scene.add(brightKey);
+
+  /* Tall faceted quartz / diamond crystal matching Image 5 */
+  const geo = new THREE.OctahedronGeometry(2.1, 1);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const v = new THREE.Vector3().fromBufferAttribute(pos, i);
-    v.x *= 0.72 + seeded(i) * 0.18;
-    v.y *= 1.55;
-    v.z *= 0.68;
-    if (v.y > 2.4) v.x += 0.25;
+    const radial = 0.44 + seeded(i % 17) * 0.12;
+    v.x *= radial;
+    v.z *= radial * 0.9;
+    v.y *= 1.52;
+    if (Math.abs(v.y) < 0.7) v.x += (v.y >= 0 ? 0.1 : -0.08);
     pos.setXYZ(i, v.x, v.y, v.z);
   }
   geo.computeVertexNormals();
-  const crystal = new THREE.Mesh(
-    geo,
+
+  const crystalMat = new THREE.MeshPhysicalMaterial({
+    color: "#ffffff",
+    roughness: 0.09,
+    metalness: 0.04,
+    clearcoat: 1,
+    clearcoatRoughness: 0.06,
+    transparent: true,
+    opacity: 0.78,
+    flatShading: true,
+    envMapIntensity: 2.2,
+  });
+  const crystal = new THREE.Mesh(geo, crystalMat);
+
+  const innerGeo = new THREE.OctahedronGeometry(1.15, 0);
+  innerGeo.scale(0.55, 1.38, 0.5);
+  const inner = new THREE.Mesh(
+    innerGeo,
     new THREE.MeshStandardMaterial({
-      color: "#cbd4db",
-      roughness: 0.12,
-      metalness: 0.3,
-      transparent: true,
-      opacity: 0.92,
+      color: "#e6eaed",
+      roughness: 0.16,
+      metalness: 0.1,
       flatShading: true,
-      envMapIntensity: 1.85,
+      transparent: true,
+      opacity: 0.85,
+      envMapIntensity: 1.8,
     }),
   );
-  const inner = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.35, 0),
-    new THREE.MeshStandardMaterial({ color: "#9da8b0", roughness: 0.22, metalness: 0.2, flatShading: true, transparent: true, opacity: 0.65 }),
-  );
-  inner.scale.set(0.7, 1.5, 0.65);
+
   const g = new THREE.Group();
   g.add(crystal, inner);
-  g.rotation.z = 0.08;
-  g.scale.setScalar(0.86);
+  g.rotation.z = 0.04;
+  g.scale.setScalar(0.88);
   scene.add(g);
   return (t: number, mx: number, my: number) => {
-    g.rotation.y = t * 0.45 + mx * 0.36;
-    g.rotation.x = Math.sin(t * 0.5) * 0.14 + my * 0.2;
-    inner.rotation.y = -t * 0.6;
-    g.position.y = Math.sin(t * 1.0) * 0.18;
+    g.rotation.y = t * 0.42 + mx * 0.48;
+    g.rotation.x = Math.sin(t * 0.5) * 0.12 + my * 0.24;
+    inner.rotation.y = -t * 0.55;
+    g.position.y = Math.sin(t * 0.95) * 0.16;
   };
 }
 
 function buildTubes(scene: THREE.Scene) {
+  scene.background = new THREE.Color("#000000");
   lights(scene, true);
+  const rimLight = new THREE.DirectionalLight("#ffffff", 3.8);
+  rimLight.position.set(6, 4, 8);
+  scene.add(rimLight);
+
   const group = new THREE.Group();
+  /* Angle diagonals matching Image 6: upper glass cylinder & lower glass cylinder facing an open gap */
+  group.rotation.z = 0.54;
   scene.add(group);
-  const make = (x: number, y: number, flip: boolean) => {
-    const g = new THREE.Group();
-    const tube = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 4.4, 48, 1, true), glass("#e8f2f7", 0.24));
-    g.add(tube);
-    [-2.2, 2.2].forEach((yy) => {
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.045, 12, 48), chrome());
-      rim.rotation.x = Math.PI / 2;
-      rim.position.y = yy;
-      g.add(rim);
+
+  const tubeMat = glass("#ffffff", 0.28);
+  const rimMat = chrome();
+
+  const makeTube = (yOffset: number) => {
+    const tGroup = new THREE.Group();
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 3.8, 56, 1, true), tubeMat);
+    tGroup.add(wall);
+    /* Crisp bright highlight bars along the tube walls */
+    [-1.9, 1.9].forEach((yy) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.036, 14, 56), rimMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = yy;
+      tGroup.add(ring);
     });
-    const ball = sphere(0.88, matte("#e8e8e4", 0.48), 0, flip ? -1.15 : 1.1, 0);
-    g.add(ball);
-    g.position.set(x, y, 0);
-    g.rotation.z = -0.52;
-    group.add(g);
-    return { g, ball, flip, baseX: x, baseY: y };
+    tGroup.position.set(0, yOffset, 0);
+    group.add(tGroup);
+    return tGroup;
   };
-  const tubes = [make(-1.65, 1.7, false), make(1.8, -1.8, true)];
+
+  const upperTube = makeTube(2.95);
+  const lowerTube = makeTube(-2.95);
+
+  /* Single soft speckled matte white pebble floating smoothly in the gap between the two tube mouths (Image 6) */
+  const pebbleGeo = new THREE.SphereGeometry(1.12, 42, 32);
+  const pPos = pebbleGeo.attributes.position;
+  for (let i = 0; i < pPos.count; i++) {
+    const vx = pPos.getX(i), vy = pPos.getY(i), vz = pPos.getZ(i);
+    const organic = 1 + 0.055 * Math.sin(vx * 2.1 + 0.7) * Math.cos(vy * 1.9);
+    pPos.setXYZ(i, vx * organic * 0.94, vy * organic * 0.86, vz * organic * 0.98);
+  }
+  pebbleGeo.computeVertexNormals();
+  const pebble = new THREE.Mesh(pebbleGeo, matte("#ededeb", 0.72, true));
+  pebble.position.set(0, 0, 0.15);
+  group.add(pebble);
+
   return (t: number, mx: number, my: number) => {
-    group.rotation.y = Math.sin(t * 0.4) * 0.18 + mx * 0.28;
-    group.rotation.x = Math.cos(t * 0.35) * 0.12 + my * 0.18;
-    tubes.forEach(({ g, ball, flip, baseY }, i) => {
-      ball.position.y = (flip ? -0.95 : 0.95) + Math.sin(t * 1.25 + i * 2.2) * 0.45;
-      g.position.y = baseY + Math.sin(t * 0.8 + i * 1.5) * 0.14;
-      g.rotation.z = -0.52 + Math.sin(t * 0.55 + i) * 0.06;
-    });
+    pebble.position.y = Math.sin(t * 1.25) * 0.42 + my * 0.22;
+    pebble.position.x = Math.cos(t * 0.85) * 0.08 + mx * 0.2;
+    pebble.rotation.y = t * 0.35 + mx * 0.42;
+    pebble.rotation.x = Math.sin(t * 0.6) * 0.22 + my * 0.25;
+    upperTube.position.y = 2.95 + Math.sin(t * 0.9) * 0.12;
+    lowerTube.position.y = -2.95 - Math.sin(t * 0.9) * 0.12;
+    group.rotation.y = Math.sin(t * 0.38) * 0.18 + mx * 0.32;
+    group.rotation.x = Math.cos(t * 0.34) * 0.1 + my * 0.22;
   };
 }
 
@@ -1040,7 +1219,7 @@ function loop() {
     pool.renderer.render(entry.scene, entry.camera);
     const src = pool.renderer.domElement;
     visible.forEach(([canvas, state]) => {
-      const dpr = Math.min(1.5, devicePixelRatio || 1);
+      const dpr = Math.min(2, devicePixelRatio || 1);
       const w = Math.round(state.w * dpr);
       const h = Math.round(state.h * dpr);
       if (!w || !h) return;
