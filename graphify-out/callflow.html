@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>webpixel — Complete Call Flow &amp; Architecture Documentation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+:root {
+  --bg: #0f172a; --surface: #1e293b; --border: #334155;
+  --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+  --warn: #fbbf24; --err: #f87171; --ok: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+.container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+h1 { font-size: 2.4rem; margin-bottom: 8px; background: linear-gradient(135deg, var(--accent), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+h2 { font-size: 1.7rem; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
+h3 { font-size: 1.25rem; margin: 32px 0 12px; color: var(--accent); }
+h4 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--warn); }
+p { margin: 8px 0; color: var(--muted); }
+.subtitle { color: var(--muted); font-size: 1.1rem; margin-bottom: 32px; }
+.mermaid { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; overflow-x: auto; position: relative; }
+.mermaid.is-enhanced { padding: 0; overflow: hidden; min-height: 260px; }
+.mermaid-viewport { padding: 54px 24px 24px; overflow: hidden; cursor: grab; touch-action: none; min-height: 260px; }
+.mermaid-viewport.is-dragging { cursor: grabbing; }
+.mermaid-viewport svg { max-width: none !important; height: auto; transform-origin: 0 0; transition: transform 120ms ease; }
+.mermaid-toolbar { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px; background: rgba(15,23,42,0.92); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+.mermaid-toolbar button, .mermaid-toolbar .zoom-level { height: 28px; min-width: 32px; border: 1px solid var(--border); border-radius: 6px; background: #1e293b; color: var(--text); font: 600 0.78rem system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; }
+.mermaid-toolbar button { cursor: pointer; }
+.mermaid-toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+.mermaid-toolbar .zoom-level { min-width: 52px; color: var(--muted); background: transparent; }
+.call-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+.call-table th { background: #1a2744; color: var(--accent); text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+.call-table td { padding: 8px 14px; border: 1px solid var(--border); vertical-align: top; }
+.call-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+.tag-async { background: #7c3aed33; color: #a78bfa; }
+.tag-class { background: #05966933; color: var(--ok); }
+.tag-func { background: #2563eb33; color: var(--accent); }
+.tag-cmd { background: #d9770633; color: var(--warn); }
+.tag-endpoint { background: #dc262633; color: var(--err); }
+.tag-hook { background: #db277733; color: #f472b6; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 16px 0; }
+.arrow-chain { font-family: 'Fira Code', monospace; font-size: 0.85rem; color: var(--accent); padding: 10px; background: rgba(56,189,248,0.06); border-radius: 6px; }
+code { font-family: 'Fira Code', 'Cascadia Code', monospace; background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 3px; font-size: 0.88em; }
+ul, ol { margin: 8px 0 8px 24px; color: var(--muted); }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+.nav { position: sticky; top: 0; background: var(--bg); z-index: 10; padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; }
+.nav a { text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
+@media (max-width: 768px) { .container { padding: 16px; } h1 { font-size: 1.8rem; } }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>webpixel — Complete Call Flow &amp; Architecture Documentation</h1>
+<p class="subtitle">Generated from graphify knowledge graph: 242 nodes, 483 edges, 8 communities. Commit: unknown</p>
+
+<div class="nav">
+    <a href="#overview">Architecture Overview</a>
+    <a href="#build-graph">Graph Build</a>
+    <a href="#components-apptsx-scenestsx">Components Apptsx Scenestsx</a>
+    <a href="#threescenestsx-components-entry">Threescenestsx Components Entry</a>
+    <a href="#projectdrawertsx-components-options">Projectdrawertsx Components Options</a>
+    <a href="#greetingmarqueesectiontsx-components-row">Greetingmarqueesectiontsx Components Row</a>
+    <a href="#components-magneticcursortsx-cursorprovider">Components Magneticcursortsx Cursorprovider</a>
+</div>
+
+<!-- ====== Architecture Overview ====== -->
+<h2 id="overview">1. Architecture Overview</h2>
+
+<div class="mermaid">
+
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    BUILD_GRAPH_321CBB04("Graph Build<br/><small>131 nodes</small>")
+    class BUILD_GRAPH_321CBB04 module;
+    COMPONENTS_APPTSX_SCENESTSX_4D8E2CF1("Components Apptsx Scenestsx<br/><small>56 nodes</small>")
+    class COMPONENTS_APPTSX_SCENESTSX_4D8E2CF1 module;
+    THREESCENESTSX_COMPONENTS_ENTRY_B0ADAC06("Threescenestsx Components Entry<br/><small>39 nodes</small>")
+    class THREESCENESTSX_COMPONENTS_ENTRY_B0ADAC06 module;
+    PROJECTDRAWERTSX_COMPONENTS_OPTIONS_5E955E41("Projectdrawertsx Components Options<br/><small>8 nodes</small>")
+    class PROJECTDRAWERTSX_COMPONENTS_OPTIONS_5E955E41 module;
+    GREETINGMARQUEESECTIONTSX_COMPONENTS_ROW_D17B4EC4("Greetingmarqueesectiontsx Components Row<br/><small>5 nodes</small>")
+    class GREETINGMARQUEESECTIONTSX_COMPONENTS_ROW_D17B4EC4 module;
+    COMPONENTS_MAGNETICCURSORTSX_CURSORPROVIDER_3BD89084("Components Magneticcursortsx Cursorprovider<br/><small>3 nodes</small>")
+    class COMPONENTS_MAGNETICCURSORTSX_CURSORPROVIDER_3BD89084 module;
+    COMPONENTS_APPTSX_SCENESTSX_4D8E2CF1 -->|imports x7| BUILD_GRAPH_321CBB04
+    THREESCENESTSX_COMPONENTS_ENTRY_B0ADAC06 -->|contains x3| COMPONENTS_APPTSX_SCENESTSX_4D8E2CF1
+    PROJECTDRAWERTSX_COMPONENTS_OPTIONS_5E955E41 -->|imports x3| BUILD_GRAPH_321CBB04
+    BUILD_GRAPH_321CBB04 -->|imports x2| COMPONENTS_APPTSX_SCENESTSX_4D8E2CF1
+    THREESCENESTSX_COMPONENTS_ENTRY_B0ADAC06 -->|imports x2| BUILD_GRAPH_321CBB04
+    GREETINGMARQUEESECTIONTSX_COMPONENTS_ROW_D17B4EC4 -->|imports x2| BUILD_GRAPH_321CBB04
+    COMPONENTS_APPTSX_SCENESTSX_4D8E2CF1 -->|imports| THREESCENESTSX_COMPONENTS_ENTRY_B0ADAC06
+    BUILD_GRAPH_321CBB04 -->|contains| COMPONENTS_MAGNETICCURSORTSX_CURSORPROVIDER_3BD89084
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h4>Architecture Layers</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
+      <tr><td>Graph Build</td><td>131</td><td><code>1, 2, 4</code></td></tr><tr><td>Components Apptsx Scenestsx</td><td>56</td><td><code>0</code></td></tr><tr><td>Threescenestsx Components Entry</td><td>39</td><td><code>3</code></td></tr><tr><td>Projectdrawertsx Components Options</td><td>8</td><td><code>5</code></td></tr><tr><td>Greetingmarqueesectiontsx Components Row</td><td>5</td><td><code>6</code></td></tr><tr><td>Components Magneticcursortsx Cursorprovider</td><td>3</td><td><code>7</code></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Core Flow</h4>
+    <div class="arrow-chain">Projectdrawertsx Components Options -&gt; Graph Build -&gt; Components Apptsx Scenestsx -&gt; Threescenestsx Components Entry -&gt; Greetingmarqueesectiontsx Components Row -&gt; Components Magneticcursortsx Cursorprovider</div>
+  </div>
+</div>
+<div class="grid">
+  <div class="card">
+    <h4>Graph Report Highlights</h4>
+    <ul>
+      <li>242 nodes · 483 edges · 8 communities (7 shown, 1 thin omitted)</li>
+      <li>Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 11 edges (avg confidence: 0.85)</li>
+      <li>Token cost: 0 input · 0 output</li>
+      <li>1. `App()` - 28 edges</li>
+      <li>2. `compilerOptions` - 19 edges</li>
+      <li>3. `react` - 15 edges</li>
+    </ul>
+  </div>
+</div>
+<hr>
+<!-- ====== 2. Graph Build ====== -->
+<h2 id="build-graph">2. Graph Build</h2>
+<p>Graph Build groups implementation around packagejson, components, tsconfigjson, studiodatats, mostly in package.json, tsconfig.json, src/data/studioData.ts. This section covers 131 nodes and 209 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Graph Build (131 nodes, 209 edges)
+    subgraph build_graph_src_components_HeroSection_tsx_0ea1bfc0["src/components/HeroSection.tsx"]
+        src_components_herosection_b9652b37("HeroSection.tsx")
+        src_components_herosection_herosection_67ecf3da("HeroSection()<br/><small>src/components/HeroSection.tsx</small>")
+        src_components_herosection_scrollword_7e3f249d("ScrollWord()<br/><small>src/components/HeroSection.tsx</small>")
+    end
+    subgraph build_graph_src_components_ServicePostcards_tsx_57702f04["src/components/ServicePostcards.tsx"]
+        src_components_servicepostcards_1f284b77("ServicePostcards.tsx")
+        src_components_servicepostcards_flippostcard_fc7c9e9f("FlipPostcard()<br/><small>src/components/ServicePostcards.tsx</small>")
+        src_components_servicepostcards_servicepostcards_aca4d304("ServicePostcards()<br/><small>src/components/ServicePostcards.tsx</small>")
+    end
+    subgraph build_graph_package_json_4e40bfbd["package.json"]
+        package_582681c2("package.json")
+        ref_clsx_3ea06f07("clsx<br/><small>package.json</small>")
+    end
+    subgraph build_graph_src_components_CreativeSmartSection_066c2a84["src/components/CreativeSmartSection.tsx"]
+        src_components_creativesmartsection_696fa329("CreativeSmartSection.tsx")
+        src_components_creativesmartsection_creativesmar_bc085851("CreativeSmartSection()<br/><small>src/components/CreativeSmartSection.tsx</small>")
+    end
+    subgraph build_graph_src_components_FooterCTA_tsx_0a9805f8["src/components/FooterCTA.tsx"]
+        src_components_footercta_3892188c("FooterCTA.tsx")
+        src_components_footercta_footercta_a27df8cf("FooterCTA()<br/><small>src/components/FooterCTA.tsx</small>")
+    end
+    subgraph build_graph_src_components_MagneticCursor_tsx_53ce8ba6["src/components/MagneticCursor.tsx"]
+        src_components_magneticcursor_usecursor_24c485a4("useCursor()<br/><small>src/components/MagneticCursor.tsx</small>")
+        src_components_magneticcursor_magnetic_fe538db0("Magnetic()<br/><small>src/components/MagneticCursor.tsx</small>")
+    end
+    subgraph build_graph_src_components_MetricsPhilosophySect_fa184fb5["src/components/MetricsPhilosophySection.tsx"]
+        src_components_metricsphilosophysection_metricsp_909dc5c5("MetricsPhilosophySection()<br/><small>src/components/MetricsPhilosophySection.tsx</small>")
+        src_components_metricsphilosophysection_animated_d91b79e6("AnimatedCounter()<br/><small>src/components/MetricsPhilosophySection.tsx</small>")
+    end
+    subgraph build_graph_src_components_Navbar_tsx_e7e46880["src/components/Navbar.tsx"]
+        src_components_navbar_844f5f16("Navbar.tsx")
+        src_components_navbar_navbar_319d91c7("Navbar()<br/><small>src/components/Navbar.tsx</small>")
+    end
+    src_components_creativesmartsection_creativesmar_bc085851 -->|calls| src_components_magneticcursor_usecursor_24c485a4
+    src_components_footercta_footercta_a27df8cf -->|calls| src_components_magneticcursor_usecursor_24c485a4
+    src_components_footercta_footercta_a27df8cf -->|calls| src_components_magneticcursor_magnetic_fe538db0
+    src_components_herosection_herosection_67ecf3da -->|calls| src_components_magneticcursor_usecursor_24c485a4
+    src_components_herosection_herosection_67ecf3da -->|calls| src_components_magneticcursor_magnetic_fe538db0
+    src_components_herosection_herosection_67ecf3da -->|calls| src_components_herosection_scrollword_7e3f249d
+    src_components_magneticcursor_magnetic_fe538db0 -->|calls| src_components_magneticcursor_usecursor_24c485a4
+    src_components_metricsphilosophysection_metricsp_909dc5c5 -->|calls| src_components_metricsphilosophysection_animated_d91b79e6
+    src_components_navbar_navbar_319d91c7 -->|calls| src_components_magneticcursor_usecursor_24c485a4
+    src_components_navbar_navbar_319d91c7 -->|calls| src_components_magneticcursor_magnetic_fe538db0
+    src_components_servicepostcards_flippostcard_fc7c9e9f -->|calls| src_components_magneticcursor_usecursor_24c485a4
+    src_components_servicepostcards_servicepostcards_aca4d304 -->|calls| src_components_servicepostcards_flippostcard_fc7c9e9f
+    package_582681c2 -->|imports| ref_clsx_3ea06f07
+    src_components_creativesmartsection_696fa329 -->|imports| src_components_magneticcursor_usecursor_24c485a4
+    src_components_footercta_3892188c -->|imports| src_components_magneticcursor_magnetic_fe538db0
+    src_components_footercta_3892188c -->|imports| src_components_magneticcursor_usecursor_24c485a4
+    src_components_herosection_b9652b37 -->|imports| src_components_magneticcursor_magnetic_fe538db0
+    src_components_herosection_b9652b37 -->|imports| src_components_magneticcursor_usecursor_24c485a4
+    src_components_navbar_844f5f16 -->|imports| src_components_magneticcursor_magnetic_fe538db0
+    src_components_navbar_844f5f16 -->|imports| src_components_magneticcursor_usecursor_24c485a4
+    src_components_servicepostcards_1f284b77 -->|imports| src_components_magneticcursor_usecursor_24c485a4
+    %% Omitted for readability: 113 nodes, 0 edges
+    class src_components_herosection_b9652b37 ui;
+    class src_components_herosection_herosection_67ecf3da ui;
+    class src_components_herosection_scrollword_7e3f249d ui;
+    class src_components_servicepostcards_1f284b77 ui;
+    class src_components_servicepostcards_flippostcard_fc7c9e9f ui;
+    class src_components_servicepostcards_servicepostcards_aca4d304 ui;
+    class package_582681c2 function;
+    class ref_clsx_3ea06f07 function;
+    class src_components_creativesmartsection_696fa329 ui;
+    class src_components_creativesmartsection_creativesmar_bc085851 ui;
+    class src_components_footercta_3892188c ui;
+    class src_components_footercta_footercta_a27df8cf ui;
+    class src_components_magneticcursor_usecursor_24c485a4 ui;
+    class src_components_magneticcursor_magnetic_fe538db0 ui;
+    class src_components_metricsphilosophysection_metricsp_909dc5c5 ui;
+    class src_components_metricsphilosophysection_animated_d91b79e6 ui;
+    class src_components_navbar_844f5f16 ui;
+    class src_components_navbar_navbar_319d91c7 ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>cn()</code><br><small style="color:var(--muted)">src/utils/cn.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>cn() node in src/utils/cn.ts.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@tailwindcss/vite</code><br><small style="color:var(--muted)">package.json</small><br><code>@types/node</code><br><small style="color:var(--muted)">package.json</small><br><code>@types/react</code><br><small style="color:var(--muted)">package.json</small><br>+17 more</td>
+  <td>package.json node in package.json.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>dependencies</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>dependencies node in package.json.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>clsx@2.1.1</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>clsx@2.1.1 node in package.json.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>framer-motion@^15.0.3</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>framer-motion@^15.0.3 node in package.json.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>gsap@^3.15.1</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>gsap@^3.15.1 node in package.json.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>lenis@^1.3.30</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>lenis@^1.3.30 node in package.json.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>lucide-react@^1.92.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>lucide-react@^1.92.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>react@19.2.6</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>react@19.2.6 node in package.json.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>react-dom@19.2.6</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>react-dom@19.2.6 node in package.json.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>simple-icons@^16.41.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>simple-icons@^16.41.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>tailwind-merge@3.4.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>tailwind-merge@3.4.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>three@^0.187.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>three@^0.187.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>devDependencies</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>devDependencies node in package.json.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>tailwindcss@4.1.17</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>tailwindcss@4.1.17 node in package.json.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>@tailwindcss/vite@4.1.17</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@tailwindcss/vite@4.1.17 node in package.json.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>@types/node@22.19.17</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@types/node@22.19.17 node in package.json.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>@types/react@19.2.7</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@types/react@19.2.7 node in package.json.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>@types/react-dom@19.2.3</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@types/react-dom@19.2.3 node in package.json.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>@types/three@^0.187.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@types/three@^0.187.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>typescript@5.9.3</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>typescript@5.9.3 node in package.json.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>vite@7.3.7</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>vite@7.3.7 node in package.json.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>vite-plugin-singlefile@2.3.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>vite-plugin-singlefile@2.3.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>@vitejs/plugin-react@5.1.1</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@vitejs/plugin-react@5.1.1 node in package.json.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>name</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>name node in package.json.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>private</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>private node in package.json.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>scripts</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>scripts node in package.json.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>build</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>build node in package.json.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>dev</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>dev node in package.json.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>preview</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>preview node in package.json.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>package.json</code></td><td>51 nodes</td></tr>
+<tr><td><code>tsconfig.json</code></td><td>21 nodes</td></tr>
+<tr><td><code>src/data/studioData.ts</code></td><td>12 nodes</td></tr>
+<tr><td><code>src/components/MagneticCursor.tsx</code></td><td>9 nodes</td></tr>
+<tr><td><code>src/components/HeroSection.tsx</code></td><td>7 nodes</td></tr>
+<tr><td><code>src/components/Navbar.tsx</code></td><td>5 nodes</td></tr>
+<tr><td><code>src/components/FooterCTA.tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/components/ServicePostcards.tsx</code></td><td>4 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x94, imports x44, imports x37, declares x20. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 3. Components Apptsx Scenestsx ====== -->
+<h2 id="components-apptsx-scenestsx">3. Components Apptsx Scenestsx</h2>
+<p>Components Apptsx Scenestsx groups implementation around components, apptsx, scenestsx, threescenestsx, mostly in src/App.tsx, src/components/Scenes.tsx, src/components/ThreeScenes.tsx. This section covers 56 nodes and 120 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Components Apptsx Scenestsx (56 nodes, 120 edges)
+    subgraph components_apptsx_scenestsx_src_App_tsx_ec07968f["src/App.tsx"]
+        src_app_app_f316b20d("App()<br/><small>src/App.tsx</small>")
+        src_app_46efd68e("App.tsx")
+        src_app_logo_9a6f799c("Logo()<br/><small>src/App.tsx</small>")
+        src_app_cta_ddd1c7d7("Cta()<br/><small>src/App.tsx</small>")
+        src_app_reel_0f227be4("Reel()<br/><small>src/App.tsx</small>")
+        src_app_divider_6bc04289("Divider()<br/><small>src/App.tsx</small>")
+        src_app_infogrid_7a01c637("InfoGrid()<br/><small>src/App.tsx</small>")
+        src_app_rotatingmark_56e9b9db("RotatingMark()<br/><small>src/App.tsx</small>")
+        src_app_info_7b8b2e8c("Info()<br/><small>src/App.tsx</small>")
+        src_app_tags_43ac1ac6("Tags()<br/><small>src/App.tsx</small>")
+        src_app_mask_f21634a4("Mask()<br/><small>src/App.tsx</small>")
+        src_app_offsetfigure_5afa708a("OffsetFigure()<br/><small>src/App.tsx</small>")
+    end
+    subgraph components_apptsx_scenestsx_src_components_Scene_a01ff77b["src/components/Scenes.tsx"]
+        src_components_scenes_darkphonescene_bcb450b6("DarkPhoneScene()<br/><small>src/components/Scenes.tsx</small>")
+        src_components_scenes_herovideoscene_f3319a98("HeroVideoScene()<br/><small>src/components/Scenes.tsx</small>")
+        src_components_scenes_52335261("Scenes.tsx")
+        src_components_scenes_blueshopscene_bf2503ba("BlueShopScene()<br/><small>src/components/Scenes.tsx</small>")
+        src_components_scenes_avatar_7a5faed7("Avatar()<br/><small>src/components/Scenes.tsx</small>")
+        src_components_scenes_limeliquidscene_2fdc9875("LimeLiquidScene()<br/><small>src/components/Scenes.tsx</small>")
+    end
+    src_app_app_f316b20d -->|calls| src_app_logo_9a6f799c
+    src_app_app_f316b20d -->|calls| src_components_scenes_avatar_7a5faed7
+    src_app_app_f316b20d -->|calls| src_app_cta_ddd1c7d7
+    src_app_app_f316b20d -->|calls| src_components_scenes_herovideoscene_f3319a98
+    src_app_app_f316b20d -->|calls| src_app_reel_0f227be4
+    src_app_app_f316b20d -->|calls| src_components_scenes_limeliquidscene_2fdc9875
+    src_app_app_f316b20d -->|calls| src_app_divider_6bc04289
+    src_app_app_f316b20d -->|calls| src_app_infogrid_7a01c637
+    src_app_app_f316b20d -->|calls| src_app_rotatingmark_56e9b9db
+    src_app_app_f316b20d -->|calls| src_app_info_7b8b2e8c
+    src_app_app_f316b20d -->|calls| src_app_tags_43ac1ac6
+    src_app_app_f316b20d -->|calls| src_app_mask_f21634a4
+    src_app_app_f316b20d -->|calls| src_app_offsetfigure_5afa708a
+    src_components_scenes_herovideoscene_f3319a98 -->|calls| src_components_scenes_darkphonescene_bcb450b6
+    src_app_46efd68e -->|imports| src_components_scenes_avatar_7a5faed7
+    src_app_46efd68e -->|imports| src_components_scenes_blueshopscene_bf2503ba
+    src_app_46efd68e -->|imports| src_components_scenes_herovideoscene_f3319a98
+    src_app_46efd68e -->|imports| src_components_scenes_limeliquidscene_2fdc9875
+    src_app_46efd68e -->|imports| src_components_scenes_52335261
+    %% Omitted for readability: 38 nodes, 0 edges
+    class src_app_app_f316b20d ui;
+    class src_app_46efd68e ui;
+    class src_app_logo_9a6f799c ui;
+    class src_app_cta_ddd1c7d7 ui;
+    class src_app_reel_0f227be4 ui;
+    class src_app_divider_6bc04289 ui;
+    class src_app_infogrid_7a01c637 ui;
+    class src_app_rotatingmark_56e9b9db ui;
+    class src_app_info_7b8b2e8c ui;
+    class src_app_tags_43ac1ac6 ui;
+    class src_app_mask_f21634a4 ui;
+    class src_app_offsetfigure_5afa708a ui;
+    class src_components_scenes_darkphonescene_bcb450b6 ui;
+    class src_components_scenes_herovideoscene_f3319a98 ui;
+    class src_components_scenes_52335261 ui;
+    class src_components_scenes_blueshopscene_bf2503ba ui;
+    class src_components_scenes_avatar_7a5faed7 ui;
+    class src_components_scenes_limeliquidscene_2fdc9875 ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>main.tsx</code><br><small style="color:var(--muted)">src/main.tsx</small></td>
+  <td><code>AchievementScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small><br><code>ArrowNE()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>Avatar()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small><br>+20 more</td>
+  <td>App() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>go()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>go() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>openDrawer()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>openDrawer() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>submit()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>submit() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>ArrowNE()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>ArrowNE() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>Coin()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Coin() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>Cta()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Cta() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>Divider()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Divider() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>leave()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>leave() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>move()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>move() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>Info()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Info() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>InfoGrid()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>InfoGrid() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>Logo()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Logo() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>Mask()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Mask() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>OffsetFigure()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>OffsetFigure() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>Postcard()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Postcard() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>face()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>PostcardScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td>face() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>Reel()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Reel() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>RotatingMark()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>RotatingMark() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>Tags()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Tags() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>TechLogo()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>TechLogo() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>AchievementScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>SphereClusterScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small><br><code>ThreeCanvas()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>AchievementScene() node in src/components/Scenes.tsx.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>Avatar()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Avatar() node in src/components/Scenes.tsx.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>BlueShopScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>Phone()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small><br><code>ShopScreen()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td>BlueShopScene() node in src/components/Scenes.tsx.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>BrandBlobs()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>ThreeCanvas()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>BrandBlobs() node in src/components/Scenes.tsx.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>DarkPhoneScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>HeroVideoScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small><br><code>PurplePhoneScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><code>Phone()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small><br><code>SleepScreen()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small><br><code>VinoScreen()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td>DarkPhoneScene() node in src/components/Scenes.tsx.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>DrawingScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>DrawingScene() node in src/components/Scenes.tsx.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>FooterWaves()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>ThreeCanvas()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>FooterWaves() node in src/components/Scenes.tsx.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>HeartScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>ThreeCanvas()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>HeartScene() node in src/components/Scenes.tsx.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>HeroVideoScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>DarkPhoneScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small><br><code>LaptopScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small><br><code>VinoScene()</code><br><small style="color:var(--muted)">src/components/Scenes.tsx</small></td>
+  <td>HeroVideoScene() node in src/components/Scenes.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/App.tsx</code></td><td>26 nodes</td></tr>
+<tr><td><code>src/components/Scenes.tsx</code></td><td>26 nodes</td></tr>
+<tr><td><code>src/components/ThreeScenes.tsx</code></td><td>3 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x53, contains x50, imports x15, imports x2. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 4. Threescenestsx Components Entry ====== -->
+<h2 id="threescenestsx-components-entry">4. Threescenestsx Components Entry</h2>
+<p>Threescenestsx Components Entry groups implementation around threescenestsx, components, entry, targetstate, mostly in src/components/ThreeScenes.tsx. This section covers 39 nodes and 119 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Threescenestsx Components Entry (39 nodes, 119 edges)
+    src_components_threescenes_buildpostfrontend_ce8ee510("buildPostFrontend()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildpostbackend_f1d582e9("buildPostBackend()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildpostmobile_5477f289("buildPostMobile()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildheart_a11c7e5c("buildHeart()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildpostqa_18e1a2d4("buildPostQa()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildbrand_cd1145f4("buildBrand()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_lights_80c6c661("lights()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_chrome_2d4c5d73("chrome()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_shadowed_1be11d79("shadowed()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_matte_fcd37201("matte()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildbrand_blob_b2f83_861a6e0c("blob()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_sphere_9301310f("sphere()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_seeded_09f9c717("seeded()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildcluster_b69db00b("buildCluster()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildcrystal_d9c31b6e("buildCrystal()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildfooter_d4e5564c("buildFooter()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_heartshape_59aba664("heartShape()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_glossy_fab952af("glossy()<br/><small>src/components/ThreeScenes.tsx</small>")
+    src_components_threescenes_buildbrand_cd1145f4 -->|calls| src_components_threescenes_lights_80c6c661
+    src_components_threescenes_buildbrand_cd1145f4 -->|calls| src_components_threescenes_chrome_2d4c5d73
+    src_components_threescenes_buildbrand_cd1145f4 -->|calls| src_components_threescenes_shadowed_1be11d79
+    src_components_threescenes_buildbrand_cd1145f4 -->|calls| src_components_threescenes_matte_fcd37201
+    src_components_threescenes_buildbrand_blob_b2f83_861a6e0c -->|calls| src_components_threescenes_sphere_9301310f
+    src_components_threescenes_buildbrand_blob_b2f83_861a6e0c -->|calls| src_components_threescenes_seeded_09f9c717
+    src_components_threescenes_buildcluster_b69db00b -->|calls| src_components_threescenes_lights_80c6c661
+    src_components_threescenes_buildcluster_b69db00b -->|calls| src_components_threescenes_matte_fcd37201
+    src_components_threescenes_buildcluster_b69db00b -->|calls| src_components_threescenes_seeded_09f9c717
+    src_components_threescenes_buildcrystal_d9c31b6e -->|calls| src_components_threescenes_lights_80c6c661
+    src_components_threescenes_buildcrystal_d9c31b6e -->|calls| src_components_threescenes_seeded_09f9c717
+    src_components_threescenes_buildcrystal_d9c31b6e -->|calls| src_components_threescenes_shadowed_1be11d79
+    src_components_threescenes_buildfooter_d4e5564c -->|calls| src_components_threescenes_lights_80c6c661
+    src_components_threescenes_buildfooter_d4e5564c -->|calls| src_components_threescenes_shadowed_1be11d79
+    src_components_threescenes_buildheart_a11c7e5c -->|calls| src_components_threescenes_lights_80c6c661
+    src_components_threescenes_buildheart_a11c7e5c -->|calls| src_components_threescenes_matte_fcd37201
+    src_components_threescenes_buildheart_a11c7e5c -->|calls| src_components_threescenes_sphere_9301310f
+    src_components_threescenes_buildheart_a11c7e5c -->|calls| src_components_threescenes_heartshape_59aba664
+    src_components_threescenes_buildheart_a11c7e5c -->|calls| src_components_threescenes_glossy_fab952af
+    src_components_threescenes_buildheart_a11c7e5c -->|calls| src_components_threescenes_shadowed_1be11d79
+    src_components_threescenes_buildheart_a11c7e5c -->|calls| src_components_threescenes_chrome_2d4c5d73
+    src_components_threescenes_buildpostbackend_f1d582e9 -->|calls| src_components_threescenes_lights_80c6c661
+    src_components_threescenes_buildpostbackend_f1d582e9 -->|calls| src_components_threescenes_glossy_fab952af
+    src_components_threescenes_buildpostbackend_f1d582e9 -->|calls| src_components_threescenes_shadowed_1be11d79
+    %% Omitted for readability: 21 nodes, 13 edges
+    class src_components_threescenes_buildpostfrontend_ce8ee510 ui;
+    class src_components_threescenes_buildpostbackend_f1d582e9 ui;
+    class src_components_threescenes_buildpostmobile_5477f289 ui;
+    class src_components_threescenes_buildheart_a11c7e5c ui;
+    class src_components_threescenes_buildpostqa_18e1a2d4 ui;
+    class src_components_threescenes_buildbrand_cd1145f4 ui;
+    class src_components_threescenes_lights_80c6c661 ui;
+    class src_components_threescenes_chrome_2d4c5d73 ui;
+    class src_components_threescenes_shadowed_1be11d79 ui;
+    class src_components_threescenes_matte_fcd37201 ui;
+    class src_components_threescenes_buildbrand_blob_b2f83_861a6e0c ui;
+    class src_components_threescenes_sphere_9301310f ui;
+    class src_components_threescenes_seeded_09f9c717 ui;
+    class src_components_threescenes_buildcluster_b69db00b ui;
+    class src_components_threescenes_buildcrystal_d9c31b6e ui;
+    class src_components_threescenes_buildfooter_d4e5564c ui;
+    class src_components_threescenes_heartshape_59aba664 ui;
+    class src_components_threescenes_glossy_fab952af ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>Entry</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Entry node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>TargetState</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>TargetState node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>ThreeType</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ThreeType node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>buildBrand()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>chrome()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>matte()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+1 more</td>
+  <td>buildBrand() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>blob()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>seeded()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>sphere()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>blob() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>buildCluster()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>matte()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>seeded()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>buildCluster() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>buildCrystal()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>seeded()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>shadowed()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>buildCrystal() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>buildFooter()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>shadowed()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>buildFooter() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>curve()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>curve() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>buildHeart()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>chrome()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>glossy()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>heartShape()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+4 more</td>
+  <td>buildHeart() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>buildLiquid()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>glass()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>seeded()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+1 more</td>
+  <td>buildLiquid() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>buildPostBackend()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>glass()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>glossy()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+5 more</td>
+  <td>buildPostBackend() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>chip()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>matte()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>screenPlane()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>shadowed()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+1 more</td>
+  <td>chip() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>buildPostFrontend()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>chrome()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>glossy()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+7 more</td>
+  <td>buildPostFrontend() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>tile()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>glossy()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>screenPlane()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>shadowed()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+1 more</td>
+  <td>tile() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>buildPostMobile()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>glass()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>glossy()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+5 more</td>
+  <td>buildPostMobile() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>buildPostQa()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>glossy()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>screenPlane()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+2 more</td>
+  <td>buildPostQa() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>dash()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>dashboardTexture()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>glossy()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>screenPlane()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+1 more</td>
+  <td>dash() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>buildTorus()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>glass()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>matte()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+1 more</td>
+  <td>buildTorus() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>buildTubes()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ThreeScenes.tsx</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>buildTubes() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>make()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>chrome()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>glass()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>matte()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+1 more</td>
+  <td>make() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>chrome()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>buildBrand()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildHeart()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildPostFrontend()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>chrome() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>dashboardTexture()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>dash()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>lines()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>rr()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>texture()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>dashboardTexture() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>glass()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>buildLiquid()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildPostBackend()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildPostMobile()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>glass() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>glossy()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>buildHeart()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildPostBackend()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildPostFrontend()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+4 more</td>
+  <td>No direct outbound edge</td>
+  <td>glossy() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>heartShape()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>buildHeart()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>heartShape() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>lights()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>buildBrand()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildCluster()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildCrystal()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+9 more</td>
+  <td>No direct outbound edge</td>
+  <td>lights() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>lines()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>buildPostFrontend()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildPostMobile()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>dashboardTexture()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><code>rr()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td>lines() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>matte()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>buildBrand()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildCluster()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildHeart()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+4 more</td>
+  <td>No direct outbound edge</td>
+  <td>matte() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>rr()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>buildPostBackend()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildPostFrontend()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br><code>buildPostMobile()</code><br><small style="color:var(--muted)">src/components/ThreeScenes.tsx</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>rr() node in src/components/ThreeScenes.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/components/ThreeScenes.tsx</code></td><td>39 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x81, contains x27, indirect call x11. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 5. Projectdrawertsx Components Options ====== -->
+<h2 id="projectdrawertsx-components-options">5. Projectdrawertsx Components Options</h2>
+<p>Projectdrawertsx Components Options groups implementation around projectdrawertsx, components, options, projectdrawerprops, mostly in src/components/ProjectDrawer.tsx. This section covers 8 nodes and 7 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Projectdrawertsx Components Options (8 nodes, 7 edges)
+    src_components_projectdrawer_eb4002c3("ProjectDrawer.tsx")
+    src_components_projectdrawer_projectdrawer_d021896b("ProjectDrawer()<br/><small>src/components/ProjectDrawer.tsx</small>")
+    src_components_projectdrawer_projectdrawer_toggl_75bfac84("toggleInterest()<br/><small>src/components/ProjectDrawer.tsx</small>")
+    src_components_projectdrawer_projectdrawer_handl_ad32d9f4("handleSubmit()<br/><small>src/components/ProjectDrawer.tsx</small>")
+    src_components_projectdrawer_projectdrawer_handl_a03883b2("handleResetAndClose()<br/><small>src/components/ProjectDrawer.tsx</small>")
+    src_components_projectdrawer_interest_options_208d0623("INTEREST_OPTIONS<br/><small>src/components/ProjectDrawer.tsx</small>")
+    src_components_projectdrawer_budget_options_b41ecda5("BUDGET_OPTIONS<br/><small>src/components/ProjectDrawer.tsx</small>")
+    src_components_projectdrawer_projectdrawerprops_b3e9af89("ProjectDrawerProps<br/><small>src/components/ProjectDrawer.tsx</small>")
+    src_components_projectdrawer_projectdrawer_d021896b -->|contains| src_components_projectdrawer_projectdrawer_toggl_75bfac84
+    src_components_projectdrawer_projectdrawer_d021896b -->|contains| src_components_projectdrawer_projectdrawer_handl_ad32d9f4
+    src_components_projectdrawer_projectdrawer_d021896b -->|contains| src_components_projectdrawer_projectdrawer_handl_a03883b2
+    src_components_projectdrawer_eb4002c3 -->|contains| src_components_projectdrawer_interest_options_208d0623
+    src_components_projectdrawer_eb4002c3 -->|contains| src_components_projectdrawer_budget_options_b41ecda5
+    src_components_projectdrawer_eb4002c3 -->|contains| src_components_projectdrawer_projectdrawer_d021896b
+    src_components_projectdrawer_eb4002c3 -->|contains| src_components_projectdrawer_projectdrawerprops_b3e9af89
+    class src_components_projectdrawer_eb4002c3 ui;
+    class src_components_projectdrawer_projectdrawer_d021896b ui;
+    class src_components_projectdrawer_projectdrawer_toggl_75bfac84 ui;
+    class src_components_projectdrawer_projectdrawer_handl_ad32d9f4 ui;
+    class src_components_projectdrawer_projectdrawer_handl_a03883b2 ui;
+    class src_components_projectdrawer_interest_options_208d0623 ui;
+    class src_components_projectdrawer_budget_options_b41ecda5 ui;
+    class src_components_projectdrawer_projectdrawerprops_b3e9af89 ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>ProjectDrawerProps</code><br><small style="color:var(--muted)">src/components/ProjectDrawer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ProjectDrawerProps node in src/components/ProjectDrawer.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>ProjectDrawer()</code><br><small style="color:var(--muted)">src/components/ProjectDrawer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ProjectDrawer() node in src/components/ProjectDrawer.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>handleResetAndClose()</code><br><small style="color:var(--muted)">src/components/ProjectDrawer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>handleResetAndClose() node in src/components/ProjectDrawer.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>handleSubmit()</code><br><small style="color:var(--muted)">src/components/ProjectDrawer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>handleSubmit() node in src/components/ProjectDrawer.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>toggleInterest()</code><br><small style="color:var(--muted)">src/components/ProjectDrawer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>toggleInterest() node in src/components/ProjectDrawer.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>ProjectDrawer.tsx</code><br><small style="color:var(--muted)">src/components/ProjectDrawer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>framer-motion</code><br><small style="color:var(--muted)">package.json</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in src/components/ProjectDrawer.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>BUDGET_OPTIONS</code><br><small style="color:var(--muted)">src/components/ProjectDrawer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>BUDGET_OPTIONS node in src/components/ProjectDrawer.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>INTEREST_OPTIONS</code><br><small style="color:var(--muted)">src/components/ProjectDrawer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>INTEREST_OPTIONS node in src/components/ProjectDrawer.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/components/ProjectDrawer.tsx</code></td><td>8 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x7. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 6. Greetingmarqueesectiontsx Components Row ====== -->
+<h2 id="greetingmarqueesectiontsx-components-row">6. Greetingmarqueesectiontsx Components Row</h2>
+<p>Greetingmarqueesectiontsx Components Row groups implementation around greetingmarqueesectiontsx, components, row, brandwordmark, mostly in src/components/GreetingMarqueeSection.tsx. This section covers 5 nodes and 5 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Greetingmarqueesectiontsx Components Row (5 nodes, 5 edges)
+    src_components_greetingmarqueesection_greetingma_b9543a91("GreetingMarqueeSection()<br/><small>src/components/GreetingMarqueeSection.tsx</small>")
+    src_components_greetingmarqueesection_brandwordm_f0531bb4("BrandWordmark()<br/><small>src/components/GreetingMarqueeSection.tsx</small>")
+    src_components_greetingmarqueesection_1751fe54("GreetingMarqueeSection.tsx")
+    src_components_greetingmarqueesection_row_one_e44eaa03("ROW_ONE<br/><small>src/components/GreetingMarqueeSection.tsx</small>")
+    src_components_greetingmarqueesection_row_two_30bc499b("ROW_TWO<br/><small>src/components/GreetingMarqueeSection.tsx</small>")
+    src_components_greetingmarqueesection_greetingma_b9543a91 -->|calls| src_components_greetingmarqueesection_brandwordm_f0531bb4
+    class src_components_greetingmarqueesection_greetingma_b9543a91 ui;
+    class src_components_greetingmarqueesection_brandwordm_f0531bb4 ui;
+    class src_components_greetingmarqueesection_1751fe54 ui;
+    class src_components_greetingmarqueesection_row_one_e44eaa03 ui;
+    class src_components_greetingmarqueesection_row_two_30bc499b ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>BrandWordmark()</code><br><small style="color:var(--muted)">src/components/GreetingMarqueeSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>GreetingMarqueeSection()</code><br><small style="color:var(--muted)">src/components/GreetingMarqueeSection.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>BrandWordmark() node in src/components/GreetingMarqueeSection.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>GreetingMarqueeSection()</code><br><small style="color:var(--muted)">src/components/GreetingMarqueeSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>BrandWordmark()</code><br><small style="color:var(--muted)">src/components/GreetingMarqueeSection.tsx</small></td>
+  <td>GreetingMarqueeSection() node in src/components/GreetingMarqueeSection.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>GreetingMarqueeSection.tsx</code><br><small style="color:var(--muted)">src/components/GreetingMarqueeSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>framer-motion</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in src/components/GreetingMarqueeSection.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>ROW_ONE</code><br><small style="color:var(--muted)">src/components/GreetingMarqueeSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ROW_ONE node in src/components/GreetingMarqueeSection.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>ROW_TWO</code><br><small style="color:var(--muted)">src/components/GreetingMarqueeSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ROW_TWO node in src/components/GreetingMarqueeSection.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/components/GreetingMarqueeSection.tsx</code></td><td>5 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x4, calls x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 7. Components Magneticcursortsx Cursorprovider ====== -->
+<h2 id="components-magneticcursortsx-cursorprovider">7. Components Magneticcursortsx Cursorprovider</h2>
+<p>Components Magneticcursortsx Cursorprovider groups implementation around components, magneticcursortsx, cursorprovider, resetcursor, mostly in src/components/MagneticCursor.tsx. This section covers 3 nodes and 2 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Components Magneticcursortsx Cursorprovider (3 nodes, 2 edges)
+    src_components_magneticcursor_cursorprovider_c35a3a4a("CursorProvider()<br/><small>src/components/MagneticCursor.tsx</small>")
+    src_components_magneticcursor_cursorprovider_set_0a90ae48("setCursor()<br/><small>src/components/MagneticCursor.tsx</small>")
+    src_components_magneticcursor_cursorprovider_res_df45ac7e("resetCursor()<br/><small>src/components/MagneticCursor.tsx</small>")
+    src_components_magneticcursor_cursorprovider_c35a3a4a -->|contains| src_components_magneticcursor_cursorprovider_set_0a90ae48
+    src_components_magneticcursor_cursorprovider_c35a3a4a -->|contains| src_components_magneticcursor_cursorprovider_res_df45ac7e
+    class src_components_magneticcursor_cursorprovider_c35a3a4a ui;
+    class src_components_magneticcursor_cursorprovider_set_0a90ae48 ui;
+    class src_components_magneticcursor_cursorprovider_res_df45ac7e ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>CursorProvider()</code><br><small style="color:var(--muted)">src/components/MagneticCursor.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CursorProvider() node in src/components/MagneticCursor.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>resetCursor()</code><br><small style="color:var(--muted)">src/components/MagneticCursor.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>resetCursor() node in src/components/MagneticCursor.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>setCursor()</code><br><small style="color:var(--muted)">src/components/MagneticCursor.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>setCursor() node in src/components/MagneticCursor.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/components/MagneticCursor.tsx</code></td><td>3 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x2. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<h2 id="stats">Project Statistics</h2>
+
+<div class="grid">
+  <div class="card">
+    <h4>Graph</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>Nodes</td><td>242</td></tr>
+      <tr><td>Edges</td><td>483</td></tr>
+      <tr><td>Hyperedges</td><td>0</td></tr>
+      <tr><td>Communities</td><td>8</td></tr>
+      <tr><td>Documented Sections</td><td>6</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Edge Confidence</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>EXTRACTED</td><td>472</td></tr>
+      <tr><td>INFERRED</td><td>11</td></tr>
+      <tr><td>AMBIGUOUS</td><td>0</td></tr>
+    </table>
+  </div>
+</div>
+
+<div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
+  <p>webpixel — Architecture Documentation</p>
+  <p>Generated: 2026-12-16 09:33 UTC · graphify callflow-html</p>
+</div>
+
+</div><!-- .container -->
+
+<script>
+(function () {
+  const mermaidConfig = {
+    startOnLoad: false,
+    theme: 'dark',
+    securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true },
+    themeVariables: {
+      primaryColor: '#1e293b',
+      primaryTextColor: '#e2e8f0',
+      primaryBorderColor: '#38bdf8',
+      secondaryColor: '#0f172a',
+      tertiaryColor: '#334155',
+      lineColor: '#64748b',
+      textColor: '#e2e8f0',
+    }
+  };
+
+  mermaid.initialize(mermaidConfig);
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function enhanceMermaidDiagrams() {
+    document.querySelectorAll('.mermaid').forEach((container) => {
+      if (container.dataset.zoomReady === 'true') return;
+      const svg = container.querySelector('svg');
+      if (!svg) return;
+
+      container.dataset.zoomReady = 'true';
+      container.classList.add('is-enhanced');
+
+      const viewport = document.createElement('div');
+      viewport.className = 'mermaid-viewport';
+      svg.parentNode.insertBefore(viewport, svg);
+      viewport.appendChild(svg);
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'mermaid-toolbar';
+      toolbar.innerHTML = [
+        '<button type="button" data-action="zoom-out" title="Zoom out">-</button>',
+        '<span class="zoom-level" data-role="level">100%</span>',
+        '<button type="button" data-action="zoom-in" title="Zoom in">+</button>',
+        '<button type="button" data-action="fit" title="Fit width">Fit</button>',
+        '<button type="button" data-action="reset" title="Reset view">Reset</button>'
+      ].join('');
+      container.insertBefore(toolbar, viewport);
+
+      const state = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+      const level = toolbar.querySelector('[data-role="level"]');
+
+      function applyTransform() {
+        svg.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+        level.textContent = `${Math.round(state.scale * 100)}%`;
+      }
+
+      function zoomBy(delta) {
+        state.scale = clamp(state.scale + delta, 0.25, 3);
+        applyTransform();
+      }
+
+      function reset() {
+        state.scale = 1;
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      function fitWidth() {
+        const rawWidth = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width
+          ? svg.viewBox.baseVal.width
+          : svg.getBoundingClientRect().width / state.scale;
+        if (!rawWidth) {
+          reset();
+          return;
+        }
+        state.scale = clamp((viewport.clientWidth - 48) / rawWidth, 0.25, 1.4);
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      toolbar.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === 'zoom-in') zoomBy(0.15);
+        if (action === 'zoom-out') zoomBy(-0.15);
+        if (action === 'fit') fitWidth();
+        if (action === 'reset') reset();
+      });
+
+      viewport.addEventListener('wheel', (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        zoomBy(event.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      viewport.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        state.dragging = true;
+        state.startX = event.clientX;
+        state.startY = event.clientY;
+        state.originX = state.x;
+        state.originY = state.y;
+        viewport.classList.add('is-dragging');
+        viewport.setPointerCapture(event.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', (event) => {
+        if (!state.dragging) return;
+        state.x = state.originX + event.clientX - state.startX;
+        state.y = state.originY + event.clientY - state.startY;
+        applyTransform();
+      });
+
+      function endDrag(event) {
+        if (!state.dragging) return;
+        state.dragging = false;
+        viewport.classList.remove('is-dragging');
+        if (viewport.hasPointerCapture(event.pointerId)) {
+          viewport.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+      applyTransform();
+    });
+  }
+
+  function renderMermaid() {
+    const result = mermaid.run
+      ? mermaid.run({ querySelector: '.mermaid' })
+      : Promise.resolve();
+    Promise.resolve(result)
+      .then(enhanceMermaidDiagrams)
+      .catch((error) => {
+        console.error('Mermaid render failed:', error);
+        enhanceMermaidDiagrams();
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderMermaid);
+  } else {
+    renderMermaid();
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,418 @@
+{
+  "communities": {
+    "0": [
+      "ref:stylesheet:src/components/scenes.css",
+      "src_app",
+      "src_app_app",
+      "src_app_app_go_6860092c98e3",
+      "src_app_app_opendrawer_bd1052880ddb",
+      "src_app_app_submit_4beb4e1e013d",
+      "src_app_arrowne",
+      "src_app_cards",
+      "src_app_cases",
+      "src_app_coin",
+      "src_app_cta",
+      "src_app_divider",
+      "src_app_divider_leave_26969ea0c130",
+      "src_app_divider_move_94c0563fe73c",
+      "src_app_info",
+      "src_app_infogrid",
+      "src_app_logo",
+      "src_app_mask",
+      "src_app_offsetfigure",
+      "src_app_postcard",
+      "src_app_postcard_face_b786c9bea453",
+      "src_app_reel",
+      "src_app_rotatingmark",
+      "src_app_socials",
+      "src_app_tags",
+      "src_app_tech_icons",
+      "src_app_techlogo",
+      "src_components_scenes",
+      "src_components_scenes_achievementscene",
+      "src_components_scenes_avatar",
+      "src_components_scenes_blueshopscene",
+      "src_components_scenes_brandblobs",
+      "src_components_scenes_bubbles",
+      "src_components_scenes_darkphonescene",
+      "src_components_scenes_drawingscene",
+      "src_components_scenes_footerwaves",
+      "src_components_scenes_heartscene",
+      "src_components_scenes_herovideoscene",
+      "src_components_scenes_img",
+      "src_components_scenes_laptopscene",
+      "src_components_scenes_limeliquidscene",
+      "src_components_scenes_personalscene",
+      "src_components_scenes_phone",
+      "src_components_scenes_postcardscene",
+      "src_components_scenes_purplephonescene",
+      "src_components_scenes_recordscene",
+      "src_components_scenes_shopscreen",
+      "src_components_scenes_sleepscreen",
+      "src_components_scenes_sphereclusterscene",
+      "src_components_scenes_statusbar",
+      "src_components_scenes_torusscene",
+      "src_components_scenes_vinoscene",
+      "src_components_scenes_vinoscreen",
+      "src_components_threescenes_getentry",
+      "src_components_threescenes_loop",
+      "src_components_threescenes_threecanvas"
+    ],
+    "1": [
+      "package",
+      "package_dependencies",
+      "package_dependencies_clsx",
+      "package_dependencies_framer_motion",
+      "package_dependencies_gsap",
+      "package_dependencies_lenis",
+      "package_dependencies_lucide_react",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "package_dependencies_simple_icons",
+      "package_dependencies_tailwind_merge",
+      "package_dependencies_three",
+      "package_devdependencies",
+      "package_devdependencies_tailwindcss",
+      "package_devdependencies_tailwindcss_vite",
+      "package_devdependencies_types_node",
+      "package_devdependencies_types_react",
+      "package_devdependencies_types_react_dom",
+      "package_devdependencies_types_three",
+      "package_devdependencies_typescript",
+      "package_devdependencies_vite",
+      "package_devdependencies_vite_plugin_singlefile",
+      "package_devdependencies_vitejs_plugin_react",
+      "package_name",
+      "package_private",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_preview",
+      "package_type",
+      "package_version",
+      "ref_clsx",
+      "ref_gsap",
+      "ref_lenis",
+      "ref_path",
+      "ref_react_dom",
+      "ref_simple_icons",
+      "ref_tailwind_merge",
+      "ref_tailwindcss",
+      "ref_tailwindcss_vite",
+      "ref_three",
+      "ref_types_node",
+      "ref_types_react",
+      "ref_types_react_dom",
+      "ref_types_three",
+      "ref_typescript",
+      "ref_url",
+      "ref_vite",
+      "ref_vite_plugin_singlefile",
+      "ref_vitejs_plugin_react",
+      "src_utils_cn",
+      "src_utils_cn_cn",
+      "vite_config",
+      "vite_config_dirname",
+      "vite_config_filename"
+    ],
+    "2": [
+      "ref:stylesheet:src/index.css",
+      "ref_framer_motion",
+      "ref_lucide_react",
+      "ref_react",
+      "src_components_creativesmartsection",
+      "src_components_creativesmartsection_creativesmartsection",
+      "src_components_creativesmartsection_creativesmartsectionprops",
+      "src_components_footercta",
+      "src_components_footercta_footercta",
+      "src_components_footercta_footercta_handlecopyemail_d71191011d6d",
+      "src_components_footercta_footerctaprops",
+      "src_components_herosection",
+      "src_components_herosection_herosection",
+      "src_components_herosection_herosection_handlemouseleave_d218a1d444ce",
+      "src_components_herosection_herosection_handlemousemove_3913e3bc8ecf",
+      "src_components_herosection_highlight_words",
+      "src_components_herosection_scrollword",
+      "src_components_herosection_statement_words",
+      "src_components_magneticcursor",
+      "src_components_magneticcursor_cursorcontext",
+      "src_components_magneticcursor_cursorcontextvalue",
+      "src_components_magneticcursor_magnetic",
+      "src_components_magneticcursor_magnetic_handlemouseenter_36338643582c",
+      "src_components_magneticcursor_magnetic_handlemouseleave_d218a1d444ce",
+      "src_components_magneticcursor_magnetic_handlemousemove_3913e3bc8ecf",
+      "src_components_magneticcursor_magneticprops",
+      "src_components_magneticcursor_usecursor",
+      "src_components_metricsphilosophysection",
+      "src_components_metricsphilosophysection_animatedcounter",
+      "src_components_metricsphilosophysection_metricsphilosophysection",
+      "src_components_navbar",
+      "src_components_navbar_nav_items",
+      "src_components_navbar_navbar",
+      "src_components_navbar_navbar_handlelinkclick_14a2fce20f38",
+      "src_components_navbar_navbarprops",
+      "src_components_servicedetailmodal",
+      "src_components_servicedetailmodal_servicedetailmodal",
+      "src_components_servicedetailmodal_servicedetailmodalprops",
+      "src_components_servicepostcards",
+      "src_components_servicepostcards_flippostcard",
+      "src_components_servicepostcards_servicepostcards",
+      "src_components_servicepostcards_servicepostcardsprops",
+      "src_data_studiodata",
+      "src_data_studiodata_areaitem",
+      "src_data_studiodata_metricstat",
+      "src_data_studiodata_mobile_stack",
+      "src_data_studiodata_offices",
+      "src_data_studiodata_service_postcards",
+      "src_data_studiodata_servicepostcard",
+      "src_data_studiodata_social_links",
+      "src_data_studiodata_studio_areas",
+      "src_data_studiodata_studio_metrics",
+      "src_data_studiodata_techitem",
+      "src_data_studiodata_web_stack",
+      "src_main"
+    ],
+    "3": [
+      "src_components_threescenes",
+      "src_components_threescenes_buildbrand",
+      "src_components_threescenes_buildbrand_blob_b2f838f03e07",
+      "src_components_threescenes_buildcluster",
+      "src_components_threescenes_buildcrystal",
+      "src_components_threescenes_builders",
+      "src_components_threescenes_buildfooter",
+      "src_components_threescenes_buildfooter_curve_d5436ffbe5fe",
+      "src_components_threescenes_buildheart",
+      "src_components_threescenes_buildliquid",
+      "src_components_threescenes_buildpostbackend",
+      "src_components_threescenes_buildpostbackend_chip_22156e1539bd",
+      "src_components_threescenes_buildpostfrontend",
+      "src_components_threescenes_buildpostfrontend_tile_ebc69bd2944e",
+      "src_components_threescenes_buildpostmobile",
+      "src_components_threescenes_buildpostqa",
+      "src_components_threescenes_buildpostqa_dash_f5a35c4a3a3c",
+      "src_components_threescenes_buildtorus",
+      "src_components_threescenes_buildtubes",
+      "src_components_threescenes_buildtubes_make_cce9dd6ee86f",
+      "src_components_threescenes_chrome",
+      "src_components_threescenes_dashboardtexture",
+      "src_components_threescenes_entries",
+      "src_components_threescenes_entry",
+      "src_components_threescenes_glass",
+      "src_components_threescenes_glossy",
+      "src_components_threescenes_heartshape",
+      "src_components_threescenes_lights",
+      "src_components_threescenes_lines",
+      "src_components_threescenes_matte",
+      "src_components_threescenes_rr",
+      "src_components_threescenes_screenplane",
+      "src_components_threescenes_seeded",
+      "src_components_threescenes_shadowed",
+      "src_components_threescenes_sizes",
+      "src_components_threescenes_sphere",
+      "src_components_threescenes_targetstate",
+      "src_components_threescenes_texture",
+      "src_components_threescenes_threetype"
+    ],
+    "4": [
+      "tsconfig",
+      "tsconfig_compileroptions",
+      "tsconfig_compileroptions_allowimportingtsextensions",
+      "tsconfig_compileroptions_baseurl",
+      "tsconfig_compileroptions_isolatedmodules",
+      "tsconfig_compileroptions_jsx",
+      "tsconfig_compileroptions_lib",
+      "tsconfig_compileroptions_module",
+      "tsconfig_compileroptions_moduleresolution",
+      "tsconfig_compileroptions_noemit",
+      "tsconfig_compileroptions_nofallthroughcasesinswitch",
+      "tsconfig_compileroptions_nounusedlocals",
+      "tsconfig_compileroptions_nounusedparameters",
+      "tsconfig_compileroptions_paths",
+      "tsconfig_compileroptions_resolvejsonmodule",
+      "tsconfig_compileroptions_skiplibcheck",
+      "tsconfig_compileroptions_strict",
+      "tsconfig_compileroptions_target",
+      "tsconfig_compileroptions_types",
+      "tsconfig_compileroptions_usedefineforclassfields",
+      "tsconfig_include"
+    ],
+    "5": [
+      "src_components_projectdrawer",
+      "src_components_projectdrawer_budget_options",
+      "src_components_projectdrawer_interest_options",
+      "src_components_projectdrawer_projectdrawer",
+      "src_components_projectdrawer_projectdrawer_handleresetandclose_54cb4f7726b6",
+      "src_components_projectdrawer_projectdrawer_handlesubmit_1b1d0577884f",
+      "src_components_projectdrawer_projectdrawer_toggleinterest_13390b05417e",
+      "src_components_projectdrawer_projectdrawerprops"
+    ],
+    "6": [
+      "src_components_greetingmarqueesection",
+      "src_components_greetingmarqueesection_brandwordmark",
+      "src_components_greetingmarqueesection_greetingmarqueesection",
+      "src_components_greetingmarqueesection_row_one",
+      "src_components_greetingmarqueesection_row_two"
+    ],
+    "7": [
+      "src_components_magneticcursor_cursorprovider",
+      "src_components_magneticcursor_cursorprovider_resetcursor_aef5c1b93e4c",
+      "src_components_magneticcursor_cursorprovider_setcursor_089050e4c7ae"
+    ]
+  },
+  "cohesion": {
+    "0": 0.07792207792207792,
+    "1": 0.050505050505050504,
+    "2": 0.07138047138047138,
+    "3": 0.16059379217273953,
+    "4": 0.09523809523809523,
+    "5": 0.25,
+    "6": 0.5,
+    "7": 0.6666666666666666
+  },
+  "gods": [
+    {
+      "id": "src_app_app",
+      "label": "App()",
+      "degree": 28
+    },
+    {
+      "id": "tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 19
+    },
+    {
+      "id": "ref_react",
+      "label": "react",
+      "degree": 15
+    },
+    {
+      "id": "src_components_threescenes_lights",
+      "label": "lights()",
+      "degree": 13
+    },
+    {
+      "id": "src_components_threescenes_threecanvas",
+      "label": "ThreeCanvas()",
+      "degree": 12
+    },
+    {
+      "id": "src_components_magneticcursor_usecursor",
+      "label": "useCursor()",
+      "degree": 12
+    },
+    {
+      "id": "src_components_threescenes_buildpostfrontend",
+      "label": "buildPostFrontend()",
+      "degree": 12
+    },
+    {
+      "id": "src_components_threescenes_shadowed",
+      "label": "shadowed()",
+      "degree": 12
+    },
+    {
+      "id": "ref_framer_motion",
+      "label": "framer-motion",
+      "degree": 12
+    },
+    {
+      "id": "src_components_magneticcursor_magnetic",
+      "label": "Magnetic()",
+      "degree": 11
+    }
+  ],
+  "surprises": [
+    {
+      "source": "ServiceDetailModalProps",
+      "target": "ServicePostcard",
+      "source_files": [
+        "src/components/ServiceDetailModal.tsx",
+        "src/data/studioData.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "peripheral node `ServiceDetailModalProps` unexpectedly reaches hub `ServicePostcard`"
+    },
+    {
+      "source": "ServicePostcardsProps",
+      "target": "ServicePostcard",
+      "source_files": [
+        "src/components/ServicePostcards.tsx",
+        "src/data/studioData.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "peripheral node `ServicePostcardsProps` unexpectedly reaches hub `ServicePostcard`"
+    },
+    {
+      "source": "CreativeSmartSection()",
+      "target": "useCursor()",
+      "source_files": [
+        "src/components/CreativeSmartSection.tsx",
+        "src/components/MagneticCursor.tsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "peripheral node `CreativeSmartSection()` unexpectedly reaches hub `useCursor()`"
+    },
+    {
+      "source": "App()",
+      "target": "AchievementScene()",
+      "source_files": [
+        "src/App.tsx",
+        "src/components/Scenes.tsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "App()",
+      "target": "Avatar()",
+      "source_files": [
+        "src/App.tsx",
+        "src/components/Scenes.tsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `react` connect `Community 2` to `Community 0`, `Community 1`, `Community 3`, `Community 5`, `Community 6`?",
+      "why": "High betweenness centrality (0.317) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 0` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.07792207792207792 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `lucide-react` connect `Community 2` to `Community 0`, `Community 1`, `Community 5`?",
+      "why": "High betweenness centrality (0.119) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 1` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.050505050505050504 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `framer-motion` connect `Community 2` to `Community 1`, `Community 5`, `Community 6`?",
+      "why": "High betweenness centrality (0.065) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 2` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.07138047138047138 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 4` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected."
+    }
+  ]
+}
