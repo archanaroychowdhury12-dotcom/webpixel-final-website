@@ -54,18 +54,16 @@
       "src_components_scenes_torusscene",
       "src_components_scenes_vinoscene",
       "src_components_scenes_vinoscreen",
-      "src_components_threescenes_getentry",
       "src_components_threescenes_loop",
+      "src_components_threescenes_pushthreescrollvelocity",
       "src_components_threescenes_threecanvas"
     ],
     "1": [
       "package",
       "package_dependencies",
       "package_dependencies_clsx",
-      "package_dependencies_framer_motion",
       "package_dependencies_gsap",
       "package_dependencies_lenis",
-      "package_dependencies_lucide_react",
       "package_dependencies_react",
       "package_dependencies_react_dom",
       "package_dependencies_simple_icons",
@@ -90,6 +88,7 @@
       "package_scripts_preview",
       "package_type",
       "package_version",
+      "ref:stylesheet:src/index.css",
       "ref_clsx",
       "ref_gsap",
       "ref_lenis",
@@ -109,6 +108,7 @@
       "ref_vite",
       "ref_vite_plugin_singlefile",
       "ref_vitejs_plugin_react",
+      "src_main",
       "src_utils_cn",
       "src_utils_cn_cn",
       "vite_config",
@@ -116,63 +116,6 @@
       "vite_config_filename"
     ],
     "2": [
-      "ref:stylesheet:src/index.css",
-      "ref_framer_motion",
-      "ref_lucide_react",
-      "ref_react",
-      "src_components_creativesmartsection",
-      "src_components_creativesmartsection_creativesmartsection",
-      "src_components_creativesmartsection_creativesmartsectionprops",
-      "src_components_footercta",
-      "src_components_footercta_footercta",
-      "src_components_footercta_footercta_handlecopyemail_d71191011d6d",
-      "src_components_footercta_footerctaprops",
-      "src_components_herosection",
-      "src_components_herosection_herosection",
-      "src_components_herosection_herosection_handlemouseleave_d218a1d444ce",
-      "src_components_herosection_herosection_handlemousemove_3913e3bc8ecf",
-      "src_components_herosection_highlight_words",
-      "src_components_herosection_scrollword",
-      "src_components_herosection_statement_words",
-      "src_components_magneticcursor",
-      "src_components_magneticcursor_cursorcontext",
-      "src_components_magneticcursor_cursorcontextvalue",
-      "src_components_magneticcursor_magnetic",
-      "src_components_magneticcursor_magnetic_handlemouseenter_36338643582c",
-      "src_components_magneticcursor_magnetic_handlemouseleave_d218a1d444ce",
-      "src_components_magneticcursor_magnetic_handlemousemove_3913e3bc8ecf",
-      "src_components_magneticcursor_magneticprops",
-      "src_components_magneticcursor_usecursor",
-      "src_components_metricsphilosophysection",
-      "src_components_metricsphilosophysection_animatedcounter",
-      "src_components_metricsphilosophysection_metricsphilosophysection",
-      "src_components_navbar",
-      "src_components_navbar_nav_items",
-      "src_components_navbar_navbar",
-      "src_components_navbar_navbar_handlelinkclick_14a2fce20f38",
-      "src_components_navbar_navbarprops",
-      "src_components_servicedetailmodal",
-      "src_components_servicedetailmodal_servicedetailmodal",
-      "src_components_servicedetailmodal_servicedetailmodalprops",
-      "src_components_servicepostcards",
-      "src_components_servicepostcards_flippostcard",
-      "src_components_servicepostcards_servicepostcards",
-      "src_components_servicepostcards_servicepostcardsprops",
-      "src_data_studiodata",
-      "src_data_studiodata_areaitem",
-      "src_data_studiodata_metricstat",
-      "src_data_studiodata_mobile_stack",
-      "src_data_studiodata_offices",
-      "src_data_studiodata_service_postcards",
-      "src_data_studiodata_servicepostcard",
-      "src_data_studiodata_social_links",
-      "src_data_studiodata_studio_areas",
-      "src_data_studiodata_studio_metrics",
-      "src_data_studiodata_techitem",
-      "src_data_studiodata_web_stack",
-      "src_main"
-    ],
-    "3": [
       "src_components_threescenes",
       "src_components_threescenes_buildbrand",
       "src_components_threescenes_buildbrand_blob_b2f838f03e07",
@@ -197,23 +140,28 @@
       "src_components_threescenes_dashboardtexture",
       "src_components_threescenes_entries",
       "src_components_threescenes_entry",
+      "src_components_threescenes_getentry",
+      "src_components_threescenes_getpool",
       "src_components_threescenes_glass",
       "src_components_threescenes_glossy",
       "src_components_threescenes_heartshape",
       "src_components_threescenes_lights",
       "src_components_threescenes_lines",
       "src_components_threescenes_matte",
+      "src_components_threescenes_pool_kind",
+      "src_components_threescenes_pool_size",
+      "src_components_threescenes_poolkind",
+      "src_components_threescenes_poolrenderer",
+      "src_components_threescenes_pools",
       "src_components_threescenes_rr",
       "src_components_threescenes_screenplane",
       "src_components_threescenes_seeded",
-      "src_components_threescenes_shadowed",
-      "src_components_threescenes_sizes",
       "src_components_threescenes_sphere",
       "src_components_threescenes_targetstate",
       "src_components_threescenes_texture",
       "src_components_threescenes_threetype"
     ],
-    "4": [
+    "3": [
       "tsconfig",
       "tsconfig_compileroptions",
       "tsconfig_compileroptions_allowimportingtsextensions",
@@ -236,44 +184,119 @@
       "tsconfig_compileroptions_usedefineforclassfields",
       "tsconfig_include"
     ],
+    "4": [
+      "src_components_metricsphilosophysection",
+      "src_components_metricsphilosophysection_animatedcounter",
+      "src_components_metricsphilosophysection_metricsphilosophysection",
+      "src_data_studiodata",
+      "src_data_studiodata_about_pillars",
+      "src_data_studiodata_aboutpillar",
+      "src_data_studiodata_areaitem",
+      "src_data_studiodata_metricstat",
+      "src_data_studiodata_mobile_stack",
+      "src_data_studiodata_portfolio_websites",
+      "src_data_studiodata_portfoliowebsite",
+      "src_data_studiodata_process_cards",
+      "src_data_studiodata_processcard",
+      "src_data_studiodata_studio_metrics",
+      "src_data_studiodata_techitem",
+      "src_data_studiodata_web_stack"
+    ],
     "5": [
+      "package_dependencies_lucide_react",
+      "ref_lucide_react",
+      "ref_react",
+      "src_components_footercta",
+      "src_components_footercta_footerctaprops",
+      "src_components_navbar",
+      "src_components_navbar_nav_items",
+      "src_components_navbar_navbarprops",
       "src_components_projectdrawer",
       "src_components_projectdrawer_budget_options",
       "src_components_projectdrawer_interest_options",
-      "src_components_projectdrawer_projectdrawer",
-      "src_components_projectdrawer_projectdrawer_handleresetandclose_54cb4f7726b6",
-      "src_components_projectdrawer_projectdrawer_handlesubmit_1b1d0577884f",
-      "src_components_projectdrawer_projectdrawer_toggleinterest_13390b05417e",
-      "src_components_projectdrawer_projectdrawerprops"
+      "src_components_projectdrawer_projectdrawerprops",
+      "src_data_studiodata_offices",
+      "src_data_studiodata_social_links"
     ],
     "6": [
+      "src_components_creativesmartsection",
+      "src_components_creativesmartsection_creativesmartsection",
+      "src_components_creativesmartsection_creativesmartsectionprops",
+      "src_components_footercta_footercta",
+      "src_components_footercta_footercta_handlecopyemail_d71191011d6d",
+      "src_components_magneticcursor_magnetic",
+      "src_components_magneticcursor_magnetic_handlemouseenter_36338643582c",
+      "src_components_magneticcursor_magnetic_handlemouseleave_d218a1d444ce",
+      "src_components_magneticcursor_magnetic_handlemousemove_3913e3bc8ecf",
+      "src_components_magneticcursor_usecursor",
+      "src_components_navbar_navbar",
+      "src_components_navbar_navbar_handlelinkclick_14a2fce20f38",
+      "src_data_studiodata_studio_areas"
+    ],
+    "7": [
+      "package_dependencies_framer_motion",
+      "ref_framer_motion",
+      "src_components_servicedetailmodal",
+      "src_components_servicedetailmodal_servicedetailmodal",
+      "src_components_servicedetailmodal_servicedetailmodalprops",
+      "src_components_servicepostcards",
+      "src_components_servicepostcards_flippostcard",
+      "src_components_servicepostcards_servicepostcards",
+      "src_components_servicepostcards_servicepostcardsprops",
+      "src_data_studiodata_service_postcards",
+      "src_data_studiodata_servicepostcard"
+    ],
+    "8": [
+      "src_components_herosection",
+      "src_components_herosection_herosection",
+      "src_components_herosection_herosection_handlemouseleave_d218a1d444ce",
+      "src_components_herosection_herosection_handlemousemove_3913e3bc8ecf",
+      "src_components_herosection_highlight_words",
+      "src_components_herosection_scrollword",
+      "src_components_herosection_statement_words"
+    ],
+    "9": [
+      "src_components_magneticcursor",
+      "src_components_magneticcursor_cursorcontext",
+      "src_components_magneticcursor_cursorcontextvalue",
+      "src_components_magneticcursor_cursorprovider",
+      "src_components_magneticcursor_cursorprovider_resetcursor_aef5c1b93e4c",
+      "src_components_magneticcursor_cursorprovider_setcursor_089050e4c7ae",
+      "src_components_magneticcursor_magneticprops"
+    ],
+    "10": [
       "src_components_greetingmarqueesection",
       "src_components_greetingmarqueesection_brandwordmark",
       "src_components_greetingmarqueesection_greetingmarqueesection",
       "src_components_greetingmarqueesection_row_one",
       "src_components_greetingmarqueesection_row_two"
     ],
-    "7": [
-      "src_components_magneticcursor_cursorprovider",
-      "src_components_magneticcursor_cursorprovider_resetcursor_aef5c1b93e4c",
-      "src_components_magneticcursor_cursorprovider_setcursor_089050e4c7ae"
+    "11": [
+      "src_components_projectdrawer_projectdrawer",
+      "src_components_projectdrawer_projectdrawer_handleresetandclose_54cb4f7726b6",
+      "src_components_projectdrawer_projectdrawer_handlesubmit_1b1d0577884f",
+      "src_components_projectdrawer_projectdrawer_toggleinterest_13390b05417e"
     ]
   },
   "cohesion": {
-    "0": 0.07792207792207792,
-    "1": 0.050505050505050504,
-    "2": 0.07138047138047138,
-    "3": 0.16059379217273953,
-    "4": 0.09523809523809523,
-    "5": 0.25,
-    "6": 0.5,
-    "7": 0.6666666666666666
+    "0": 0.07857142857142857,
+    "1": 0.05117845117845118,
+    "2": 0.12367864693446089,
+    "3": 0.09523809523809523,
+    "4": 0.14166666666666666,
+    "5": 0.18681318681318682,
+    "6": 0.19230769230769232,
+    "7": 0.2545454545454545,
+    "8": 0.3333333333333333,
+    "9": 0.2857142857142857,
+    "10": 0.5,
+    "11": 0.5
   },
   "gods": [
     {
       "id": "src_app_app",
       "label": "App()",
-      "degree": 28
+      "degree": 29
     },
     {
       "id": "tsconfig_compileroptions",
@@ -301,23 +324,23 @@
       "degree": 12
     },
     {
-      "id": "src_components_threescenes_buildpostfrontend",
-      "label": "buildPostFrontend()",
-      "degree": 12
-    },
-    {
-      "id": "src_components_threescenes_shadowed",
-      "label": "shadowed()",
-      "degree": 12
-    },
-    {
       "id": "ref_framer_motion",
       "label": "framer-motion",
       "degree": 12
     },
     {
+      "id": "src_components_threescenes_buildpostfrontend",
+      "label": "buildPostFrontend()",
+      "degree": 11
+    },
+    {
       "id": "src_components_magneticcursor_magnetic",
       "label": "Magnetic()",
+      "degree": 11
+    },
+    {
+      "id": "ref_lucide_react",
+      "label": "lucide-react",
       "degree": 11
     }
   ],
@@ -356,62 +379,62 @@
       "why": "peripheral node `CreativeSmartSection()` unexpectedly reaches hub `useCursor()`"
     },
     {
-      "source": "App()",
-      "target": "AchievementScene()",
+      "source": "HeroSection()",
+      "target": "Magnetic()",
       "source_files": [
-        "src/App.tsx",
-        "src/components/Scenes.tsx"
+        "src/components/HeroSection.tsx",
+        "src/components/MagneticCursor.tsx"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
-      "why": "cross-file semantic connection"
+      "why": "bridges separate communities"
     },
     {
-      "source": "App()",
-      "target": "Avatar()",
+      "source": "HeroSection()",
+      "target": "useCursor()",
       "source_files": [
-        "src/App.tsx",
-        "src/components/Scenes.tsx"
+        "src/components/HeroSection.tsx",
+        "src/components/MagneticCursor.tsx"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
-      "why": "cross-file semantic connection"
+      "why": "bridges separate communities"
     }
   ],
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `react` connect `Community 2` to `Community 0`, `Community 1`, `Community 3`, `Community 5`, `Community 6`?",
-      "why": "High betweenness centrality (0.317) - this node is a cross-community bridge."
+      "question": "Why does `react` connect `Community 5` to `Community 0`, `Community 1`, `Community 2`, `Community 4`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 10`?",
+      "why": "High betweenness centrality (0.257) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Community 0` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.07792207792207792 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.07857142857142857 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `lucide-react` connect `Community 2` to `Community 0`, `Community 1`, `Community 5`?",
-      "why": "High betweenness centrality (0.119) - this node is a cross-community bridge."
+      "question": "Why does `lucide-react` connect `Community 5` to `Community 0`, `Community 1`, `Community 6`, `Community 7`, `Community 8`?",
+      "why": "High betweenness centrality (0.096) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Community 1` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.050505050505050504 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.05117845117845118 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `framer-motion` connect `Community 2` to `Community 1`, `Community 5`, `Community 6`?",
-      "why": "High betweenness centrality (0.065) - this node is a cross-community bridge."
+      "question": "Why does `framer-motion` connect `Community 7` to `Community 1`, `Community 4`, `Community 5`, `Community 6`, `Community 8`, `Community 9`, `Community 10`?",
+      "why": "High betweenness centrality (0.059) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
       "question": "Should `Community 2` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.07138047138047138 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.12367864693446089 - nodes in this community are weakly interconnected."
     },
     {
       "type": "low_cohesion",
-      "question": "Should `Community 4` be split into smaller, more focused modules?",
+      "question": "Should `Community 3` be split into smaller, more focused modules?",
       "why": "Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected."
     }
   ]

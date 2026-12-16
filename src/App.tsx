@@ -9,6 +9,8 @@ import {
   HeartScene, LimeLiquidScene, PersonalScene, PostcardScene, PurplePhoneScene,
   SphereClusterScene, TorusScene,
 } from "./components/Scenes";
+import { pushThreeScrollVelocity } from "./components/ThreeScenes";
+import { ABOUT_PILLARS, PORTFOLIO_WEBSITES, PROCESS_CARDS, type PortfolioWebsite } from "./data/studioData";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -243,6 +245,8 @@ export function App() {
   const [selectedService, setSelectedService] = useState("AI Automation & Workflows");
   const [sent, setSent] = useState(false);
   const [glitch, setGlitch] = useState(false);
+  const [workFilter, setWorkFilter] = useState<"All" | PortfolioWebsite["category"]>("All");
+  const [activeCase, setActiveCase] = useState<PortfolioWebsite | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
   const openDrawer = (service?: string) => {
@@ -262,6 +266,7 @@ export function App() {
     let boost = 0;
     lenis.on("scroll", (e: Lenis) => {
       boost = Math.max(-900, Math.min(900, e.velocity * 22));
+      pushThreeScrollVelocity(e.velocity);
       ScrollTrigger.update();
     });
     /* GSAP ticker provides seconds; Lenis expects milliseconds */
@@ -443,9 +448,18 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!loaded || menu || drawer) lenisRef.current?.stop();
+    if (!loaded || menu || drawer || activeCase) lenisRef.current?.stop();
     else lenisRef.current?.start();
-  }, [loaded, menu, drawer]);
+  }, [loaded, menu, drawer, activeCase]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 60);
+    return () => window.clearTimeout(id);
+  }, [workFilter]);
+
+  const filteredWebsites = workFilter === "All"
+    ? PORTFOLIO_WEBSITES
+    : PORTFOLIO_WEBSITES.filter((item) => item.category === workFilter);
 
   const go = (id: string) => {
     setMenu(false);
@@ -474,6 +488,17 @@ export function App() {
       <header>
         <div className={`menu-backdrop ${menu ? "show" : ""}`} onClick={() => setMenu(false)} />
         <Logo onNavigate={() => go("#top")} /><Logo clone onNavigate={() => go("#top")} />
+        <nav className="top-nav" aria-label="Primary navigation">
+          {[
+            ["About Us", "#about"],
+            ["Projects", "#projects"],
+            ["Websites", "#work"],
+            ["Services", "#services"],
+            ["Process", "#process"],
+          ].map(([label, id]) => (
+            <button key={label} type="button" onClick={() => go(id)}>{label}</button>
+          ))}
+        </nav>
         <div className="menu-word">menu</div>
         <button className={`menu-toggle ${menu ? "active" : ""}`} onClick={() => setMenu(!menu)} aria-label="Toggle menu" aria-expanded={menu}><span /><span /></button>
         <nav className={`menu-panel ${menu ? "show" : ""}`} data-lenis-prevent aria-hidden={!menu}>
@@ -486,10 +511,11 @@ export function App() {
               <div>
                 <div className="menu-caption">Menu</div>
                 {[
+                  ["About Us", "#about"],
+                  ["Projects Showcase", "#projects"],
+                  ["Websites Built", "#work"],
                   ["AI & Services", "#services"],
-                  ["Projects", "#projects"],
-                  ["Webtech Studio", "#philosophy"],
-                  ["Tech & AI Stack", "#stack"],
+                  ["Our Process", "#process"],
                   ["Contact", "#contact"],
                 ].map(([label, id]) => (
                   <div className="menu-nav" key={label}><button className="roll-link" onClick={() => go(id)}><span data-text={label}>{label}</span></button></div>
@@ -529,6 +555,43 @@ export function App() {
         <section className="focused">
           <div className="container-sm">
             <p className="focused-text rise">Webtech Digital Studio engineers AI automation, custom phone &amp; mobile apps, high-converting websites, and all types of digital work built for measurable business growth.</p>
+          </div>
+        </section>
+
+        <section className="about-section" id="about">
+          <div className="container-sm">
+            <span className="section-eyebrow"><i /> About Us</span>
+            <div className="about-top">
+              <h2 className="about-heading" data-lines>
+                <Mask>Digital <em>craft</em></Mask>
+                <Mask>for real growth</Mask>
+              </h2>
+              <div>
+                <p className="about-lead rise">Webtech Digital Studio is a full-cycle AI automation, phone app, and web engineering team. We design, automate, and scale digital products built for measurable ROI.</p>
+                <div className="about-actions">
+                  <Cta className="cta-sm" onClick={() => go("#work")}>See websites built</Cta>
+                  <Cta className="cta-sm" onClick={() => openDrawer("All-in-One Digital Work")}>Work with us</Cta>
+                </div>
+              </div>
+            </div>
+            <div className="about-grid">
+              {ABOUT_PILLARS.map((pillar) => (
+                <article className="about-card" key={pillar.num}>
+                  <div>
+                    <div className="about-card-head">
+                      <span>{pillar.num}</span>
+                      <span>{pillar.tag}</span>
+                    </div>
+                    <h3>{pillar.title}</h3>
+                    <p>{pillar.desc}</p>
+                  </div>
+                  <div className="about-card-stat">
+                    <span>{pillar.stat}</span>
+                    <ArrowUpRight size={18} />
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -622,6 +685,80 @@ export function App() {
           </div>
         </section>
 
+        <section className="work-section" id="work">
+          <div className="container-sm">
+            <span className="section-eyebrow light"><i /> Projects &amp; Websites</span>
+            <div className="work-head">
+              <h2 className="work-title" data-lines>
+                <Mask>Selected <em>websites</em></Mask>
+                <Mask>&amp; digital work</Mask>
+              </h2>
+              <p className="work-sub rise">Explore the live websites, SaaS platforms, AI automation portals, and phone app suites engineered by Webtech Digital Studio.</p>
+            </div>
+            <div className="work-filters" role="tablist" aria-label="Filter projects by discipline">
+              {(["All", "Websites", "AI Automation", "Mobile Apps", "Digital Work"] as const).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={workFilter === cat}
+                  className={`work-filter ${workFilter === cat ? "is-active" : ""}`}
+                  onClick={() => setWorkFilter(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <div className="work-grid">
+              {filteredWebsites.map((site) => (
+                <article className="work-card" key={site.id}>
+                  <div className="work-browser" style={{ background: `radial-gradient(circle at 80% 10%, ${site.accent}22, transparent 58%), ${site.surface}` }}>
+                    <div className="work-browser-bar">
+                      <span className="work-dots"><i /><i /><i /></span>
+                      <span className="work-domain">{site.domain}</span>
+                    </div>
+                    <div className="work-preview">
+                      <span className="work-preview-badge" style={{ background: site.accent }}>{site.category}</span>
+                      <div className="work-preview-wire">
+                        <div className="work-preview-block">
+                          <span style={{ background: site.accent }} />
+                          <span />
+                          <span />
+                        </div>
+                        <div className="work-preview-kpi">
+                          <strong style={{ color: site.accent }}>{site.metrics[0].value}</strong>
+                          <small>{site.metrics[0].label}</small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="work-body">
+                    <div>
+                      <div className="work-meta">
+                        <span>{site.client}</span>
+                        <span>{site.stack[0]} · {site.stack[1]}</span>
+                      </div>
+                      <h3>{site.title}</h3>
+                      <p>{site.summary}</p>
+                    </div>
+                    <div className="work-tags">
+                      {site.deliverables.slice(0, 3).map((d) => <span key={d}>{d}</span>)}
+                    </div>
+                    <div className="work-foot">
+                      <button type="button" className="work-btn" onClick={() => setActiveCase(site)}>
+                        Case details <ArrowUpRight size={17} />
+                      </button>
+                      <button type="button" className="work-btn-sec" onClick={() => openDrawer(site.service)}>
+                        Request similar
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="brandreel" id="stack">
           <div className="brandreel-content">
             <div className="container-sm">
@@ -640,6 +777,36 @@ export function App() {
 
         <section className="postcards" id="services">
           <div className="postcard-items">{CARDS.map((c) => <Postcard key={c.title[0]} card={c} onSelect={(service) => openDrawer(service)} />)}</div>
+        </section>
+
+        <section className="process-section" id="process">
+          <div className="container-sm">
+            <span className="section-eyebrow"><i /> How We Deliver</span>
+            <div className="process-head">
+              <h2 className="about-heading" data-lines>
+                <Mask>Build <em>system</em></Mask>
+                <Mask>&amp; execution</Mask>
+              </h2>
+              <p className="about-lead rise">Structured weekly execution cards from AI discovery and Figma prototyping through high-speed launch and growth.</p>
+            </div>
+            <div className="process-grid">
+              {PROCESS_CARDS.map((step) => (
+                <article className="process-card" key={step.step}>
+                  <div>
+                    <div className="process-card-top">
+                      <span className="process-step">{step.step}</span>
+                      <span className="process-time">{step.timeline}</span>
+                    </div>
+                    <h3>{step.title}</h3>
+                    <p>{step.summary}</p>
+                  </div>
+                  <ul className="process-list">
+                    {step.points.map((pt) => <li key={pt}>{pt}</li>)}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section className="achievement">
@@ -713,6 +880,45 @@ export function App() {
           </div>
         </footer>
       </main>
+
+      <div className={`case-backdrop ${activeCase ? "show" : ""}`} onClick={() => setActiveCase(null)}>
+        {activeCase && (
+          <div className="case-modal" data-lenis-prevent role="dialog" aria-modal="true" aria-label={activeCase.title} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="case-close" onClick={() => setActiveCase(null)} aria-label="Close case study"><X /></button>
+            <span className="section-eyebrow light"><i /> {activeCase.category} · {activeCase.domain}</span>
+            <h2>{activeCase.title}</h2>
+            <p className="work-sub">{activeCase.summary}</p>
+            <div className="case-metrics">
+              {activeCase.metrics.map((m) => (
+                <div className="case-metric" key={m.label}>
+                  <strong>{m.value}</strong>
+                  <span>{m.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="case-cols">
+              <div>
+                <h4>Deliverables</h4>
+                <div className="work-tags">{activeCase.deliverables.map((d) => <span key={d}>{d}</span>)}</div>
+              </div>
+              <div>
+                <h4>Tech Stack</h4>
+                <div className="work-tags">{activeCase.stack.map((t) => <span key={t}>{t}</span>)}</div>
+              </div>
+            </div>
+            <Cta
+              className="cta-lime"
+              onClick={() => {
+                const svc = activeCase.service;
+                setActiveCase(null);
+                openDrawer(svc);
+              }}
+            >
+              Build similar project
+            </Cta>
+          </div>
+        )}
+      </div>
 
       <div className={`drawer-backdrop ${drawer ? "show" : ""}`} onClick={() => setDrawer(false)} />
       <aside className={`project-drawer ${drawer ? "show" : ""}`} data-lenis-prevent aria-hidden={!drawer}>

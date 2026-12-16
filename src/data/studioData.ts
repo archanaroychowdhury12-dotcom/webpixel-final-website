@@ -241,3 +241,201 @@ export const OFFICES = [
     phone: "+420 228 880 142",
   },
 ];
+
+export interface AboutPillar {
+  num: string;
+  tag: string;
+  title: string;
+  desc: string;
+  stat: string;
+}
+
+export const ABOUT_PILLARS: AboutPillar[] = [
+  {
+    num: "01",
+    tag: "About Webtech",
+    title: "AI Automation Studio",
+    desc: "We build autonomous AI agents, GPT support desks, automated CRM lead pipelines, and zero-touch operations that save teams 30+ hours every week.",
+    stat: "4.2x faster ops",
+  },
+  {
+    num: "02",
+    tag: "Engineering",
+    title: "Websites & Phone Apps",
+    desc: "High-converting marketing sites, custom SaaS web apps, and native iOS & Android phone apps crafted with 60fps motion and clean TypeScript.",
+    stat: "99.9% uptime SLA",
+  },
+  {
+    num: "03",
+    tag: "Outcomes",
+    title: "Full Digital Growth",
+    desc: "Every launch combines technical SEO, conversion UX, funnel analytics, and performance engineering designed to turn traffic into compounding revenue.",
+    stat: "+148% avg growth",
+  },
+];
+
+export interface PortfolioWebsite {
+  id: string;
+  title: string;
+  client: string;
+  category: "Websites" | "AI Automation" | "Mobile Apps" | "Digital Work";
+  domain: string;
+  accent: string;
+  surface: string;
+  summary: string;
+  metrics: { label: string; value: string }[];
+  deliverables: string[];
+  stack: string[];
+  service: string;
+}
+
+export const PORTFOLIO_WEBSITES: PortfolioWebsite[] = [
+  {
+    id: "novapulse-ai",
+    title: "NovaPulse AI SaaS & Automation Portal",
+    client: "NovaPulse Cloud",
+    category: "AI Automation",
+    domain: "novapulse.ai",
+    accent: "#e0fd60",
+    surface: "#121510",
+    summary: "Interactive AI workflow builder, multi-agent CRM orchestration dashboard, and ultra-fast product website that doubled enterprise demo bookings.",
+    metrics: [
+      { label: "Demo Conversions", value: "+214%" },
+      { label: "Manual Ops Saved", value: "38 hrs/wk" },
+      { label: "Lighthouse Speed", value: "99 / 100" },
+    ],
+    deliverables: ["AI Agent Pipeline", "SaaS Marketing Site", "WebGL Hero", "Billing Portal"],
+    stack: ["React", "TypeScript", "OpenAI API", "Node.js", "GSAP"],
+    service: "AI Automation & Workflows",
+  },
+  {
+    id: "velora-commerce",
+    title: "Velora Luxury Flagship Commerce",
+    client: "Velora Maison",
+    category: "Websites",
+    domain: "veloramaison.com",
+    accent: "#c8f04e",
+    surface: "#141418",
+    summary: "Headless editorial e-commerce flagship with sub-second page transitions, 3D product inspect views, and one-tap global checkout.",
+    metrics: [
+      { label: "Checkout Lift", value: "+64%" },
+      { label: "Page Load Time", value: "0.7s" },
+      { label: "Average Order Value", value: "+29%" },
+    ],
+    deliverables: ["Custom Storefront", "3D Product Viewer", "Headless CMS", "CRO Funnel"],
+    stack: ["Next.js", "Three.js", "Shopify API", "Lenis", "Stripe"],
+    service: "Website & Web App Development",
+  },
+  {
+    id: "finflow-mobile",
+    title: "FinFlow Mobile Banking & Phone Suite",
+    client: "FinFlow Pay",
+    category: "Mobile Apps",
+    domain: "finflow.app",
+    accent: "#a5b4fc",
+    surface: "#111322",
+    summary: "Cross-platform iOS & Android phone app plus companion web portal for instant multi-currency transfers, biometric cards, and AI spend coaching.",
+    metrics: [
+      { label: "App Store Rating", value: "4.9 ★" },
+      { label: "Active Users", value: "120K+" },
+      { label: "Transfer Latency", value: "180ms" },
+    ],
+    deliverables: ["iOS & Android Apps", "Launch Website", "Biometric Auth", "Design System"],
+    stack: ["Swift", "Kotlin", "React", "Node.js", "Redis"],
+    service: "Mobile & Phone App Development",
+  },
+  {
+    id: "medisync-clinic",
+    title: "MediSync Telehealth & Intake Platform",
+    client: "MediSync Health",
+    category: "Digital Work",
+    domain: "medisync.care",
+    accent: "#6ee7b7",
+    surface: "#0d1715",
+    summary: "HIPAA-ready web scheduling portal, AI triage assistant, and automated WhatsApp/SMS patient reminders reducing no-shows across 14 clinics.",
+    metrics: [
+      { label: "No-Show Reduction", value: "-52%" },
+      { label: "Booking Speed", value: "45 sec" },
+      { label: "Clinic Adoption", value: "14 Sites" },
+    ],
+    deliverables: ["Booking Web App", "AI Triage Bot", "Patient CRM", "Analytics Suite"],
+    stack: ["React", "TypeScript", "WebRTC", "PostgreSQL", "Tailwind"],
+    service: "All-in-One Digital Work",
+  },
+  {
+    id: "kinetix-growth",
+    title: "Kinetix B2B Growth & Interactive Web",
+    client: "Kinetix Logistics",
+    category: "Websites",
+    domain: "kinetixfreight.io",
+    accent: "#fde047",
+    surface: "#18150e",
+    summary: "High-authority B2B corporate website with real-time freight quote calculators, interactive route maps, and programmatic SEO landing hubs.",
+    metrics: [
+      { label: "Qualified Leads", value: "3.4x" },
+      { label: "Organic Traffic", value: "+185%" },
+      { label: "Bounce Drop", value: "-41%" },
+    ],
+    deliverables: ["Corporate Website", "Quote Calculator", "SEO Architecture", "HubSpot Sync"],
+    stack: ["React", "Vite", "GSAP", "Mapbox", "HubSpot API"],
+    service: "Business Growth & Scaling",
+  },
+  {
+    id: "orbit-creative",
+    title: "Orbit Studio AI Content & Brand Hub",
+    client: "Orbit Media Group",
+    category: "AI Automation",
+    domain: "orbitmedia.studio",
+    accent: "#f0abfc",
+    surface: "#171019",
+    summary: "Automated campaign production portal combining brand asset management, AI copy/localization pipelines, and interactive client pitch rooms.",
+    metrics: [
+      { label: "Campaign Output", value: "5x faster" },
+      { label: "Client Retention", value: "96%" },
+      { label: "Markets Served", value: "18 Regions" },
+    ],
+    deliverables: ["AI Studio Portal", "Interactive Pitch Web", "Brand Guidelines", "CMS Workflows"],
+    stack: ["React", "Three.js", "Python", "Redis", "Vercel"],
+    service: "AI Automation & Workflows",
+  },
+];
+
+export interface ProcessCard {
+  step: string;
+  title: string;
+  timeline: string;
+  summary: string;
+  points: string[];
+}
+
+export const PROCESS_CARDS: ProcessCard[] = [
+  {
+    step: "01",
+    title: "Discovery & AI Strategy",
+    timeline: "Week 1",
+    summary: "We audit your bottlenecks, map revenue leaks, and blueprint your website, mobile app, or AI automation architecture.",
+    points: ["Workflow & conversion audit", "Technical stack & AI model plan", "Clear milestones & fixed scope"],
+  },
+  {
+    step: "02",
+    title: "UI/UX & 3D Prototyping",
+    timeline: "Weeks 2–3",
+    summary: "Interactive wireframes, motion choreography, and Cuberto-grade visual systems tested before a single production line ships.",
+    points: ["Brand & design system tokens", "Interactive Figma + motion proof", "Mobile-first responsive layouts"],
+  },
+  {
+    step: "03",
+    title: "Full-Stack & AI Build",
+    timeline: "Weeks 4–6",
+    summary: "Clean production engineering for React websites, native iOS/Android phone apps, APIs, and automated agent workflows.",
+    points: ["60fps WebGL & GSAP polish", "Automated CRM & AI pipelines", "End-to-end QA & speed tuning"],
+  },
+  {
+    step: "04",
+    title: "Launch & Growth Scaling",
+    timeline: "Ongoing",
+    summary: "Zero-downtime deployment, SEO indexing, conversion telemetry, and rapid iteration to keep compounding your growth.",
+    points: ["Global edge hosting & CI/CD", "Funnel analytics & A/B optimization", "Dedicated growth support"],
+  },
+];
+
